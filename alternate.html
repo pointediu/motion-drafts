@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人页头部过渡演示 · 像素装饰版</title>
+  <style>
+    :root { font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif; color: #000; background: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    .shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: clamp(40px, 6vw, 88px); padding: 36px; }
+    .phone { width: 393px; height: 852px; flex: none; overflow: hidden; border-radius: 40px; position: relative; background: white; box-shadow: 0 0 0 1px #e7e7e7, 0 24px 60px #00000016; }
+    .stage { width: 393px; height: 852px; position: relative; overflow: hidden; transform-origin: top left; background: white; }
+    .decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .decor img { position: absolute; max-width: none; }
+    .decor .vector-4 { left: 336px; top: 94px; width: 135px; height: 681px; }
+    .decor .vector-2 { left: -392px; top: 300px; width: 579.155px; height: 319.945px; }
+    .decor .ellipse-10 { left: -138px; top: 359px; width: 402px; height: 687px; }
+    .decor .ellipse-11 { left: -126px; top: 432px; width: 336px; height: 605px; }
+    .backdrop-wash { position: absolute; inset: 0; background: #ffffff66; backdrop-filter: blur(15px); pointer-events: none; }
+    .scroll-viewport { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+    .scroll-viewport::-webkit-scrollbar { display: none; }
+    .header-mask { position: absolute; left: 0; top: 0; width: 393px; height: 127px; background: #fff; opacity: 0; pointer-events: none; }
+    .scroll-content { width: 393px; min-height: 1500px; }
+    .header-space { height: 340px; }
+    .gallery { position: relative; width: 393px; height: 980px; }
+    .gallery img { display: block; object-fit: cover; }
+    .gallery .tile { position: absolute; overflow: hidden; }
+    .photo-main { left: 0; top: 0; width: 320px; height: 190px; }
+    .photo-sea { left: 160px; top: 190px; width: 160px; height: 213px; }
+    .photo-cat { left: 32px; top: 403px; width: 128px; height: 128px; }
+    .photo-four { left: 160px; top: 531px; width: 159px; height: 112px; }
+    .tile img { width: 100%; height: 100%; }
+    .photo-four img { position: absolute; inset: 0; }
+    .date { position: absolute; height: 20px; font: 14px/20px ui-monospace, "SF Mono", monospace; white-space: nowrap; }
+    .date-one { left: 324px; top: 170px; }
+    .date-two { left: 95px; top: 379px; }
+    .date-three { left: 164px; top: 511px; }
+    .date-four { left: 323px; top: 623px; }
+    .grid-lines { position: absolute; left: 0; top: 0; width: 393px; height: 340px; pointer-events: none; transform-origin: top left; }
+    .motif-layer { position: absolute; left: 0; top: 0; width: 393px; height: 340px; overflow: hidden; pointer-events: none; }
+    .motif { position: absolute; max-width: none; pointer-events: none; }
+    .motif.heart { left: -9px; top: 58px; width: 108.846px; height: 98.9506px; }
+    .motif.cross { left: 284px; top: 238px; width: 91.8827px; height: 116.385px; }
+    .blocks { position: absolute; inset: 0; pointer-events: none; }
+    .block { position: absolute; display: flex; align-items: center; justify-content: center; transform-origin: center center; white-space: nowrap; color: #000; font: 16px/24px "PingFang SC", "Noto Sans SC", sans-serif; }
+    .block.pink { left: 40px; top: 195px; width: 120px; height: 24px; background: #ffc1f1; justify-content: flex-end; font-size: 24px; }
+    .block.cyan-word { left: 160px; top: 219px; width: 16px; height: 24px; background: #b2feff; }
+    .block.green { left: 176px; top: 243px; width: 32px; height: 24px; background: #afffd3; }
+    .block.purple { left: 208px; top: 219px; width: 32px; height: 24px; background: #c9c0ff; }
+    .avatar { position: absolute; left: 285px; top: 117px; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; pointer-events: none; }
+    .nav-name { position: absolute; left: 257px; top: 76px; width: 70px; height: 22px; text-align: center; font-size: 14px; line-height: 22px; opacity: 0; pointer-events: none; }
+    .top-blush { position: absolute; left: -54px; top: -54px; width: 487px; height: 101px; pointer-events: none; }
+    .back { position: absolute; left: 12px; top: 61px; width: 48px; height: 48px; border: 0; padding: 0; background: none; cursor: pointer; }
+    .back img { width: 48px; height: 48px; display: block; }
+    .back:focus-visible { outline: 2px solid #000; outline-offset: 2px; border-radius: 50%; }
+    .status { position: absolute; left: 0; top: 0; width: 393px; height: 44px; pointer-events: none; }
+    .status .time { position: absolute; left: 22px; top: 12px; width: 58px; text-align: center; font: 600 15px/20px -apple-system, sans-serif; letter-spacing: -.24px; }
+    .status .battery { position: absolute; left: 352px; top: 17px; width: 26px; height: 12px; }
+    .status .wifi { position: absolute; left: 331px; top: 17px; width: 16px; height: 12px; }
+    .status .cell { position: absolute; left: 308px; top: 17px; width: 18px; height: 12px; }
+    .home-indicator { position: absolute; width: 139px; height: 5px; left: 127px; bottom: 8px; border-radius: 10px; background: #000; pointer-events: none; }
+    .guide { width: 278px; flex: none; color: #111; }
+    .guide h1 { font-size: 21px; line-height: 1.3; letter-spacing: -.02em; font-weight: 600; margin: 0 0 8px; }
+    .guide .hint { font-size: 13px; line-height: 1.6; color: #505050; margin: 0 0 30px; }
+    .parameters { margin: 0 0 28px; border-top: 1px solid #dedede; }
+    .parameters div { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #dedede; font-size: 12px; line-height: 1.45; }
+    .parameters dt { color: #505050; flex: none; }
+    .parameters dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 12px; }
+    .progress-row output { font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #000; cursor: pointer; }
+    .actions { margin-top: 20px; }
+    .actions button { appearance: none; border: 1px solid #000; padding: 10px 18px; background: #000; color: #fff; cursor: pointer; font-size: 12px; }
+    .actions button:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+    .version-link { display: inline-block; margin-top: 18px; color: #555; font-size: 12px; text-underline-offset: 3px; }
+    @media (max-width: 820px) { .shell { flex-direction: column; align-items: center; gap: 30px; padding: 16px 16px 40px; } .guide { width: min(393px, 100%); } .guide .hint { margin-bottom: 18px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="phone" id="phone" aria-label="个人页滚动动效演示">
+      <div class="stage" id="stage">
+        <div class="decor" aria-hidden="true">
+          <img class="vector-4" src="alt-vector-4.svg" alt="">
+          <img class="vector-2" src="alt-vector-2.svg" alt="">
+          <img class="ellipse-10" src="alt-ellipse-10.svg" alt="">
+          <img class="ellipse-11" src="imgEllipse11.svg" alt="">
+        </div>
+        <div class="backdrop-wash" aria-hidden="true"></div>
+        <div class="scroll-viewport" id="scroller" aria-label="照片内容" tabindex="0">
+          <div class="scroll-content">
+            <div class="header-space" aria-hidden="true"></div>
+            <div class="gallery">
+              <div class="tile photo-main"><img src="imgImage26.png" alt="星星装饰下的人像"></div>
+              <span class="date date-one">(07.30)</span>
+              <div class="tile photo-sea"><img src="imgImage7.png" alt="海边照片"></div>
+              <span class="date date-two">(07.29)</span>
+              <div class="tile photo-cat"><img src="imgImage28.png" alt="花丛里的猫"></div>
+              <span class="date date-three">(07.29)</span>
+              <div class="tile photo-four"><img src="imgImage7.png" alt=""><img src="imgImage8.png" alt="户外照片"></div>
+              <span class="date date-four">(07.24)</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-mask" id="headerMask" aria-hidden="true"></div>
+        <img class="grid-lines" id="grid" src="imgGroup2147257855.svg" alt="">
+        <div class="motif-layer" aria-hidden="true">
+          <img class="motif heart" id="heart" src="alt-heart.svg" alt="">
+          <img class="motif cross" id="cross" src="alt-cross.svg" alt="">
+        </div>
+        <div class="blocks" aria-hidden="true">
+          <div class="block pink" data-rise="116">波比波：）</div>
+          <div class="block cyan-word" data-rise="139">的</div>
+          <div class="block green" data-rise="158">个人</div>
+          <div class="block purple" data-rise="142">主页</div>
+        </div>
+        <img class="avatar" id="avatar" src="img2.png" alt="波比波头像">
+        <div class="nav-name" id="navName">波比波：）</div>
+        <img class="top-blush" src="alt-top-blush.svg" alt="" aria-hidden="true">
+        <button class="back" id="back" type="button" aria-label="回到展开状态"><img src="alt-back.svg" alt=""></button>
+        <div class="status" aria-hidden="true"><span class="time">9:41</span><img class="cell" src="imgCellularConnection.svg" alt=""><img class="wifi" src="imgWifi.svg" alt=""><img class="battery" src="alt-battery.svg" alt=""></div>
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+    <section class="guide" aria-label="动画效果参数">
+      <h1>动画效果参数</h1>
+      <p class="hint">像素装饰版 · 在手机画面中上滑，松手后自动吸附。</p>
+      <dl class="parameters">
+        <div><dt>过渡</dt><dd>滚动跟手 · 演示 0.9 s</dd></div>
+        <div><dt>背景</dt><dd>格子、爱心、十字架<br>3–30% 淡出</dd></div>
+        <div><dt>前景</dt><dd>方块与文字同步中心缩放<br>25–80% · 峰值 108%</dd></div>
+        <div><dt>头像</dt><dd>80 → 42 px · 右上接位</dd></div>
+        <div><dt>吸附</dt><dd>55% 阈值</dd></div>
+        <div><dt>头部遮罩</dt><dd>55–80% 显现</dd></div>
+      </dl>
+      <div class="progress-row"><label for="progress">查看进度</label><output id="progressValue">0%</output></div>
+      <input id="progress" type="range" min="0" max="100" step="1" value="0" aria-label="滚动过渡进度">
+      <div class="actions"><button id="play" type="button">播放过渡</button></div>
+      <a class="version-link" href="index.html">查看另一版 →</a>
+    </section>
+  </main>
+  <script>
+    const phone = document.getElementById('phone');
+    const stage = document.getElementById('stage');
+    const scroller = document.getElementById('scroller');
+    const slider = document.getElementById('progress');
+    const readout = document.getElementById('progressValue');
+    const avatar = document.getElementById('avatar');
+    const grid = document.getElementById('grid');
+    const motifs = [document.getElementById('heart'), document.getElementById('cross')];
+    const headerMask = document.getElementById('headerMask');
+    const navName = document.getElementById('navName');
+    const blocks = [...document.querySelectorAll('.block')];
+    const collapseDistance = 213;
+    const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+    const phase = (value, start, end) => clamp((value - start) / (end - start));
+    const centerScale = r => r <= .25 ? 1 + .08 * r / .25 : Math.max(.1, 1.08 - .98 * (r - .25) / .75);
+    let playback = null;
+    let snapTimer = null;
+    let snapArmed = false;
+    let pointerDown = false;
+
+    function disarmSnap() {
+      snapArmed = false;
+      clearTimeout(snapTimer);
+    }
+
+    function settleHeader() {
+      if (!snapArmed || pointerDown) return;
+      snapArmed = false;
+      const offset = scroller.scrollTop;
+      if (offset <= 2 || offset >= collapseDistance - 2) return;
+      const target = offset >= collapseDistance * .55 ? collapseDistance : 0;
+      scroller.scrollTo({ top: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+
+    function scheduleSnap(delay = 150) {
+      clearTimeout(snapTimer);
+      if (snapArmed && !pointerDown) snapTimer = setTimeout(settleHeader, delay);
+    }
+
+    function render() {
+      const p = clamp(scroller.scrollTop / collapseDistance);
+      slider.value = String(Math.round(p * 100));
+      readout.value = `${Math.round(p * 100)}%`;
+      readout.textContent = readout.value;
+      avatar.style.left = `${285 + 50 * p}px`;
+      avatar.style.top = `${117 - 57 * p}px`;
+      avatar.style.width = avatar.style.height = `${80 - 38 * p}px`;
+      const backgroundOpacity = 1 - phase(p, .03, .30);
+      grid.style.opacity = String(backgroundOpacity);
+      for (const motif of motifs) motif.style.opacity = String(backgroundOpacity);
+      headerMask.style.opacity = String(phase(p, .55, .8));
+      navName.style.top = `${76 - 6 * p}px`;
+      navName.style.opacity = String(p <= .4 ? 0 : p < .65 ? (p - .4) / .25 * .556 : p < .85 ? .556 + (p - .65) / .2 * .444 : 1);
+      for (const block of blocks) {
+        const r = phase(p, .25, .8);
+        block.style.transform = `translateY(${-Number(block.dataset.rise) * p}px) scale(${centerScale(r)})`;
+        block.style.opacity = String(1 - phase(r, .78, 1));
+      }
+    }
+
+    function resizePhone() {
+      const scale = Math.min(1, (window.innerWidth - 32) / 393);
+      phone.style.width = `${393 * scale}px`;
+      phone.style.height = `${852 * scale}px`;
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    slider.addEventListener('input', () => { disarmSnap(); if (playback) cancelAnimationFrame(playback); scroller.scrollTop = Number(slider.value) / 100 * collapseDistance; render(); });
+    scroller.addEventListener('pointerdown', () => { pointerDown = true; snapArmed = true; clearTimeout(snapTimer); }, { passive: true });
+    scroller.addEventListener('pointerup', () => { pointerDown = false; scheduleSnap(); }, { passive: true });
+    scroller.addEventListener('pointercancel', () => { pointerDown = false; scheduleSnap(); }, { passive: true });
+    scroller.addEventListener('wheel', () => { snapArmed = true; scheduleSnap(); }, { passive: true });
+    scroller.addEventListener('keydown', event => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) { snapArmed = true; scheduleSnap(); } });
+    scroller.addEventListener('scroll', () => { render(); scheduleSnap(); }, { passive: true });
+    scroller.addEventListener('scrollend', () => scheduleSnap(0), { passive: true });
+    function resetToExpanded() {
+      disarmSnap();
+      if (playback) cancelAnimationFrame(playback);
+      playback = null;
+      scroller.scrollTop = 0;
+      render();
+    }
+    document.getElementById('back').addEventListener('click', resetToExpanded);
+    document.getElementById('play').addEventListener('click', () => {
+      disarmSnap();
+      if (playback) cancelAnimationFrame(playback);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollTop = collapseDistance; render(); return; }
+      const from = Math.min(scroller.scrollTop, collapseDistance), started = performance.now();
+      function step(now) {
+        const t = clamp((now - started) / 900);
+        scroller.scrollTop = from + (collapseDistance - from) * t;
+        render();
+        playback = t < 1 ? requestAnimationFrame(step) : null;
+      }
+      playback = requestAnimationFrame(step);
+    });
+    window.addEventListener('resize', resizePhone);
+    resizePhone();
+    render();
+  </script>
+</body>
+</html>
