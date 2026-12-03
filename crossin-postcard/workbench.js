@@ -4,6 +4,13 @@
   const stage=window.postcardStage;
   const cue=(name,start,end,detail)=>({name,start,end,detail});
   const letterExit=cue('邮票与底部按钮淡出',0,motion.letterExitMs,'原信邮票和底部按钮同步线性淡出。');
+  const {reply,magic}=motion.variants;
+  function liftCues(flow){
+    return [
+      cue('落定停留',flow.settledAt,flow.keyboardAt,'图文完整呈现，卡片在原位停留 150 ms。'),
+      cue('键盘与卡片上移',flow.keyboardAt,flow.editAt,'键盘与字体栏同步升起，带动卡片上移 164 pt。')
+    ];
+  }
   function doneGroup(key){
     return {trigger:'点击 Done',offset:motion.variants[key].editAt,cues:[
       cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
@@ -13,36 +20,36 @@
   }
   const scenes={
     reply:{
-      name:'手写显现',duration:'2.62 s + 2.40 s',
-      summary:'点击 Reply，照片和圆戳先落定，三行手写摘录在照片右下方依次淡入。三行显全后，卡片随键盘上移。',
-      textLabel:'摘录逐行淡入',textValue:'0.50 s · 3 行',
+      name:'手写显现',duration:'1.45 s + 2.40 s',
+      summary:'照片和圆戳落定后，右下角摘录的笔迹快速写出。全文显现后停留 0.15 秒，卡片再随键盘上移。',
+      textLabel:'手写摘录',textValue:'0.26 s · 连续显现',
       groups:[{trigger:'点击 Reply',offset:0,cues:[
-        cue('原信淡出',0,330,'原信正文整段淡出，照片与圆戳开始移动。'),
+        cue('原信淡出',0,280,'原信正文整段淡出，照片与圆戳开始移动。'),
         letterExit,
-        cue('照片与圆戳落定',0,1360,'照片等比缩小，圆戳平移。此时卡片仍在原位。'),
-        cue('首行显现',1360,1580,'每行整行淡入 220 ms，相邻两行错开 140 ms。'),
-        cue('三行显全',1360,1860,'末行和收引号一起显全，此刻卡片仍在原位。'),
-        cue('整卡上移',1860,2620,'照片、邮戳和摘录随卡片一起上移 171 pt，键盘同时升起。')
+        cue('照片与圆戳落定',0,reply.arrival,'照片等比缩小，圆戳保持原尺寸平移，两者一起减速到位。'),
+        cue('笔迹写出',reply.arrival,reply.settledAt,'笔迹从左向右连续铺开，收引号随最后几笔显现。'),
+        ...liftCues(reply)
       ]},doneGroup('reply')]
     },
     magic:{
-      name:'神奇移动',duration:'1.80 s + 2.40 s',
-      summary:'点击 Reply，信文边移动边缩小，颜色逐渐转灰。多余文字在途中淡出，摘录与照片、圆戳一起到位。',
-      textLabel:'文字移动',textValue:'1.80 s · 连续缓动',
+      name:'神奇移动',duration:'1.17 s + 2.40 s',
+      summary:'信文边移动边缩小、转灰，与照片和圆戳一起落定。画面停留 0.15 秒，卡片再随键盘上移。',
+      textLabel:'文字移动',textValue:'0.72 s · 连续缓动',
       groups:[{trigger:'点击 Reply',offset:0,cues:[
-        cue('原文开始收短',0,230,'起始短语持续可见，其余笔迹柔和淡出，同时整段已开始缩小、移动。'),
+        cue('原文开始收短',0,240,'起始短语持续可见，其余笔迹柔和淡出，同时整段已开始缩小、移动。'),
         letterExit,
-        cue('摘录接续',150,580,'保留的短语衔接三行摘录，位置、字号和颜色沿同一条缓动曲线继续变化。'),
-        cue('图文与圆戳落定',0,1800,'照片保持比例，圆戳保持尺寸，摘录收至灰色小字。卡片与键盘在这段移动中就位。')
+        cue('摘录接续',60,300,'保留的短语衔接三行摘录，位置、字号和颜色沿同一条缓动曲线继续变化。'),
+        cue('图文与圆戳落定',0,magic.arrival,'照片保持比例，圆戳保持尺寸，摘录收至灰色小字。'),
+        ...liftCues(magic)
       ]},doneGroup('magic')]
     },
     stamp:{
       name:'邮戳按钮收起',duration:'0.72 s',
-      summary:'点击右下角邮戳按钮，New Postcard 和 Reply 展宽。两个按钮之间保留 12 pt。',
+      summary:'点击右下角邮戳按钮，Send a card 和 Reply 展宽。两个按钮之间保留 12 pt。',
       groups:[{trigger:'点击邮戳按钮',offset:0,cues:[
         cue('按钮按下',0,110,'底部按钮以中心为锚点缩至 92%。'),
         cue('邮戳按钮收起',110,300,'邮戳按钮缩至 70% 并完全淡出，其余两个按钮保持原位。'),
-        cue('两个按钮展宽',300,720,'New Postcard 从 175 展宽至 237 pt，Reply 从 111 展宽至 141 pt，间距保持 12 pt。')
+        cue('两个按钮展宽',300,720,'Send a card 从 175 展宽至 237 pt，Reply 从 111 展宽至 141 pt，间距保持 12 pt。')
       ]}]
     }
   };
@@ -86,13 +93,14 @@
     $('duration').textContent=spec.duration;
     const isReply=key!=='stamp';
     $('shape-ease-label').textContent=isReply?'照片与圆戳曲线':'按钮曲线';
-    $('shape-ease').textContent=isReply?'(0.36, 0, 0.18, 1)':'(0.22, 0.72, 0.20, 1)';
+    $('shape-ease').textContent=isReply?'(0.28, 0.06, 0.30, 1)':'(0.22, 0.72, 0.20, 1)';
     $('text-ease').hidden=!isReply;
+    $('keyboard-fact').hidden=!isReply;
     $('text-label').textContent=spec.textLabel||'';
     $('text-value').textContent=spec.textValue||'';
     $('phases').replaceChildren(...spec.groups.map(group=>makeGroup(key,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
-    if(updateURL){
+    if(updateURL && ['http:','https:'].includes(location.protocol)){
       const u=new URL(location.href);
       u.searchParams.set('flow',key);
       history.replaceState(null,'',u);
