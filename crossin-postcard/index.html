@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=handoff6"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=handoff7"></head>
 <body>
 <div class="workbench">
   <nav class="catalog" aria-label="动效目录">
     <h2>动效目录</h2>
     <div class="choices">
-      <button class="scene" data-scene="reply" aria-pressed="true"><span class="mini photo-mini"></span><span><strong>回信流程</strong><small>2.70 s + 2.40 s</small></span></button>
+      <button class="scene" data-scene="reply" aria-pressed="true"><span class="mini photo-mini"></span><span><strong>手写显现</strong><small>3.46 s + 2.40 s</small></span></button>
+      <button class="scene" data-scene="magic" aria-pressed="false"><span class="mini magic-mini"></span><span><strong>神奇移动</strong><small>1.80 s + 2.40 s</small></span></button>
       <button class="scene" data-scene="stamp" aria-pressed="false"><span class="mini stamp-mini"></span><span><strong>邮戳按钮收起</strong><small>0.72 s</small></span></button>
     </div>
   </nav>
@@ -15,6 +16,7 @@
 <article id="card" aria-label="Molly 的明信片">
 <div id="paper"></div><div id="photo" role="img" aria-label="自由女神像"></div>
 <div id="quote" role="img" aria-label="New York is absolutely amazing! The city feels alive every second."></div>
+<div id="magic-quote" aria-hidden="true"><i class="magic-leading"></i><i class="magic-tail"></i><i class="magic-short"></i></div>
 <div id="excerpt" aria-hidden="true">
   <i class="line-1"></i><i class="line-2"></i><i class="line-3"></i>
   <img id="quote-open" src="assets/quote-open.svg" alt=""><img id="quote-close" src="assets/quote-close.svg" alt="">
@@ -54,8 +56,8 @@
       <div><dt>动效时长</dt><dd id="duration"></dd></div>
       <div><dt>设计画板</dt><dd>430 × 932 pt</dd></div>
       <div><dt id="shape-ease-label">照片与圆戳曲线</dt><dd id="shape-ease"></dd></div>
-      <div id="text-ease"><dt>摘录书写</dt><dd>1.34 s · 3 行</dd></div>
+      <div id="text-ease"><dt id="text-label"></dt><dd id="text-value"></dd></div>
     </dl>
     <div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="phases"></div>
   </aside>
-</div><script src="motion-spec.js?v=handoff6"></script><script src="stage.js?v=handoff6"></script><script src="workbench.js?v=handoff6"></script></body></html>
+</div><script src="motion-spec.js?v=handoff7"></script><script src="stage.js?v=handoff7"></script><script src="workbench.js?v=handoff7"></script></body></html>

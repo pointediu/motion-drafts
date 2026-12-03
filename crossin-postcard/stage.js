@@ -1,7 +1,10 @@
 (() => {
   const $ = id => document.getElementById(id);
   const phone=$('device'), viewport=$('viewport'), field=$('message');
-  const {reply,stamp,editAt,endAt,stampEnd}=window.postcardMotion;
+  const {variants,stamp,stampEnd}=window.postcardMotion;
+  let replyVariant='reply';
+  let {editAt,endAt}=variants.reply;
+  phone.dataset.replyVariant=replyVariant;
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let view='letter', stamped=false, frame=0, replyTime=0;
   let layout='letters', uppercase=false;
@@ -24,24 +27,40 @@
   field.addEventListener('blur',()=>phone.classList.remove('native-keyboard'));
 
   function createTimeline(tracks){
-    const initialized=new Set();
+    const initialValues=new Map();
     const animations=tracks.map(track=>{
       const el=document.querySelector(track.selector);
       for(const [prop,value] of Object.entries(track.from)){
         const key=track.selector+'/'+prop;
-        if(!initialized.has(key)){
-          if(prop.startsWith('--'))el.style.setProperty(prop,value);
-          else el.style[prop]=value;
-          initialized.add(key);
+        if(!initialValues.has(key)){
+          const cssName=prop.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+          const original=el.style.getPropertyValue(cssName);
+          initialValues.set(key,()=>el.style.setProperty(cssName,original));
+          el.style.setProperty(cssName,String(value));
         }
       }
       const a=el.animate([track.from,track.to],{duration:track.duration,delay:track.start,fill:'forwards',easing:track.easing});
       a.pause();a.currentTime=0;
       return a;
     });
-    return time=>{for(const a of animations)a.currentTime=time;};
+    return {
+      seek(time){for(const a of animations)a.currentTime=time;},
+      dispose(){
+        for(const a of animations)a.cancel();
+        for(const restore of initialValues.values())restore();
+      }
+    };
   }
-  const renderReply=createTimeline(reply), renderButtonLayout=createTimeline(stamp);
+  const buttonTimeline=createTimeline(stamp);
+  let replyTimeline=createTimeline(variants.reply.tracks);
+  function setReplyVariant(key){
+    if(!Object.hasOwn(variants,key) || key===replyVariant)return;
+    replyTimeline.dispose();
+    replyVariant=key;
+    phone.dataset.replyVariant=key;
+    ({editAt,endAt}=variants[key]);
+    replyTimeline=createTimeline(variants[key].tracks);
+  }
   const outlines=[...$('actions').querySelectorAll('.button-outline')];
   for(const svg of outlines){
     svg.pauseAnimations();
@@ -60,12 +79,12 @@
     path.append(morph);
   }
   function renderStamp(time){
-    renderButtonLayout(time);
+    buttonTimeline.seek(time);
     for(const svg of outlines)svg.setCurrentTime(time/1000);
   }
   function seekReply(time){
     replyTime=time;
-    renderReply(time);
+    replyTimeline.seek(time);
     phone.toggleAttribute('data-raised',time>150);
     phone.toggleAttribute('data-composed',time>editAt);
   }
@@ -207,6 +226,7 @@
       setView(stamped || time===0?'letter':'inspection');
       return;
     }
+    setReplyVariant(scene);
     renderStamp(stamped?stampEnd:0);
     seekReply(time);
     if(time===editAt)setView('editing');
@@ -214,6 +234,10 @@
     else if(time===0)setView('letter');
     else setView('inspection');
   }
-  window.postcardStage={inspect,reset:()=>returnToLetter(true)};
+  window.postcardStage={
+    inspect,
+    get replyVariant(){return replyVariant;},
+    reset(key){setReplyVariant(key);returnToLetter(true);}
+  };
   returnToLetter(true);
 })();

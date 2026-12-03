@@ -3,22 +3,34 @@
   const motion=window.postcardMotion;
   const stage=window.postcardStage;
   const cue=(name,start,end,detail)=>({name,start,end,detail});
+  function doneGroup(key){
+    return {trigger:'点击 Done',offset:motion.variants[key].editAt,cues:[
+      cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
+      cue('进入发送预览',1300,2400,'明信片缩至 90.7%，顺时针转 2°。引用圆戳的外圈保持 70 pt，发送按钮随后就位。')
+    ]};
+  }
   const scenes={
     reply:{
-      name:'回信流程', duration:'2.70 s + 2.40 s',
-      summary:'点击 Reply 后，原信重排为引用区。输入回信并点击 Done，再进入发送预览。',
-      groups:[
-        {trigger:'点击 Reply',offset:0,cues:[
-          cue('原信淡出',0,330,'正文在原位整段淡出，同时照片与圆戳开始移动。'),
-          cue('图与戳落定',0,1360,'照片等比收至约 241 × 181 pt，圆戳保持原尺寸。键盘随卡片上移就位，照片上缘融入导航渐变。'),
-          cue('摘录起笔',1360,1770,'灰色手写字从照片右下方起笔。点此查看第一行写完的画面。'),
-          cue('三行写完',1360,2700,'沿原稿笔迹从左向右书写，换行时短暂提笔，最后收起笔锋。')
-        ]},
-        {trigger:'点击 Done',offset:motion.editAt,cues:[
-          cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
-          cue('进入发送预览',1300,2400,'明信片缩至 90.7%，顺时针转 2°。引用圆戳的外圈保持 70 pt，发送按钮随后就位。')
-        ]}
-      ]
+      name:'手写显现',duration:'3.46 s + 2.40 s',
+      summary:'点击 Reply，照片和圆戳先落定，灰色摘录在照片右下方写出。最后一笔写完，整张卡片才随键盘上移。',
+      textLabel:'摘录书写',textValue:'1.34 s · 3 行',
+      groups:[{trigger:'点击 Reply',offset:0,cues:[
+        cue('原信淡出',0,330,'原信正文整段淡出，照片与圆戳开始移动。'),
+        cue('照片与圆戳落定',0,1360,'照片等比缩小，圆戳平移。此时卡片仍在原位。'),
+        cue('摘录起笔',1360,1770,'第一行灰字沿原稿笔迹写出，随后换行。'),
+        cue('三行写完',1360,2700,'末行和收引号写完，此刻卡片仍在原位。'),
+        cue('整卡上移',2700,3460,'照片、邮戳和摘录随卡片一起上移 171 pt，键盘同时升起。')
+      ]},doneGroup('reply')]
+    },
+    magic:{
+      name:'神奇移动',duration:'1.80 s + 2.40 s',
+      summary:'点击 Reply，信文边移动边缩小，颜色逐渐转灰。多余文字在途中淡出，摘录与照片、圆戳一起到位。',
+      textLabel:'文字移动',textValue:'1.80 s · 连续缓动',
+      groups:[{trigger:'点击 Reply',offset:0,cues:[
+        cue('原文开始收短',0,230,'起始短语持续可见，其余笔迹柔和淡出，同时整段已开始缩小、移动。'),
+        cue('摘录接续',150,580,'保留的短语衔接三行摘录，位置、字号和颜色沿同一条缓动曲线继续变化。'),
+        cue('图文与圆戳落定',0,1800,'照片保持比例，圆戳保持尺寸，摘录收至灰色小字。卡片与键盘在这段移动中就位。')
+      ]},doneGroup('magic')]
     },
     stamp:{
       name:'邮戳按钮收起',duration:'0.72 s',
@@ -30,7 +42,10 @@
       ]}]
     }
   };
-  const urlScene=()=>new URL(location.href).searchParams.get('flow')==='stamp'?'stamp':'reply';
+  function urlScene(){
+    const key=new URL(location.href).searchParams.get('flow');
+    return Object.hasOwn(scenes,key)?key:'reply';
+  }
   let active='',copyTimer;
   const buttons=[...document.querySelectorAll('.scene')];
   function clearCue(){
@@ -65,9 +80,12 @@
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=spec.summary;
     $('duration').textContent=spec.duration;
-    $('shape-ease-label').textContent=key==='reply'?'照片与圆戳曲线':'按钮曲线';
-    $('shape-ease').textContent=key==='reply'?'(0.36, 0, 0.18, 1)':'(0.22, 0.72, 0.20, 1)';
-    $('text-ease').hidden=key!=='reply';
+    const isReply=key!=='stamp';
+    $('shape-ease-label').textContent=isReply?'照片与圆戳曲线':'按钮曲线';
+    $('shape-ease').textContent=isReply?'(0.36, 0, 0.18, 1)':'(0.22, 0.72, 0.20, 1)';
+    $('text-ease').hidden=!isReply;
+    $('text-label').textContent=spec.textLabel||'';
+    $('text-value').textContent=spec.textValue||'';
     $('phases').replaceChildren(...spec.groups.map(group=>makeGroup(key,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
     if(updateURL){
@@ -76,18 +94,21 @@
       history.replaceState(null,'',u);
     }
   }
-  for(const button of buttons)button.onclick=()=>{
-    stage.reset();select(button.dataset.scene);
-  };
-  $('reply').addEventListener('click',()=>select('reply'));
+  function openScene(key,updateURL=true){
+    stage.reset(key);
+    select(key,updateURL);
+  }
+  for(const button of buttons)button.onclick=()=>openScene(button.dataset.scene);
+  $('reply').addEventListener('click',()=>select(stage.replyVariant));
   $('stamp').addEventListener('click',()=>select('stamp'));
   for(const id of ['reset','done','send','close','cancel','confirm'])$(id).addEventListener('click',clearCue);
-  addEventListener('popstate',()=>{stage.reset();select(urlScene(),false);});
+  addEventListener('popstate',()=>openScene(urlScene(),false));
   $('copy-params').onclick=async()=>{
     const spec=scenes[active];
+    const timeline=motion.variants[active]||{tracks:motion.stamp,endAt:motion.stampEnd};
     const groups=spec.groups.map((group,i)=>{
-      const end=spec.groups[i+1]?.offset??(active==='reply'?motion.endAt:motion.stampEnd);
-      const tracks=motion[active].filter(t=>t.start>=group.offset&&t.start<end)
+      const end=spec.groups[i+1]?.offset??timeline.endAt;
+      const tracks=timeline.tracks.filter(t=>t.start>=group.offset&&t.start<end)
         .map(t=>({...t,start:t.start-group.offset}));
       return {trigger:group.trigger,durationMs:end-group.offset,phases:group.cues,tracks};
     });
@@ -106,5 +127,5 @@
     }
     clearTimeout(copyTimer);copyTimer=setTimeout(()=>$('copy-params').textContent='复制 JSON',1500);
   };
-  select(urlScene(),false);
+  openScene(urlScene(),false);
 })();
