@@ -6,16 +6,15 @@
   const card = (x,y,k=1,angle=0) => ({transform:'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+k+')','--card-scale':String(k)});
   const y = n => ({transform:'translateY('+n+'px)'});
   const moveAndScale = (x,y,k) => ({transform:'translate('+x+'px,'+y+'px) scale('+k+')'});
-  // Each strip contains forty pen positions traced along the original handwriting.
-  const writeLine=(line,start,duration)=>track('#excerpt .line-'+line,start,duration,
-    {backgroundPositionY:'0px'},{backgroundPositionY:'-1760px'},'steps(40, end)');
   const writingStarts=1360;
-  const writingEnds=2700;
+  const lineGap=140, lineDuration=220;
+  const writingEnds=writingStarts+2*lineGap+lineDuration;
   const handwriting=[
     track('#quote',0,330,{opacity:1},{opacity:0},'ease-in-out'),
-    fade('#quote-open',writingStarts,90,0,1),
-    writeLine(1,writingStarts,410),writeLine(2,1785,425),writeLine(3,2225,455),
-    fade('#quote-close',2640,writingEnds-2640,0,1)
+    fade('#quote-open',writingStarts,lineDuration,0,1),
+    ...[1,2,3].map(line=>track('#excerpt .line-'+line,writingStarts+(line-1)*lineGap,
+      lineDuration,{opacity:0},{opacity:1},'ease-in-out')),
+    fade('#quote-close',writingEnds-lineDuration,lineDuration,0,1)
   ];
   const magicArrival=1800;
   const magicText=[
@@ -40,11 +39,13 @@
       track('#fonts',liftStart,liftDuration,y(200),y(0),sharedEase),fade('#fonts',liftStart,liftDuration*.7,0,1),
       track('#reply-chrome',liftStart,liftDuration,{opacity:0},{opacity:1},'ease-in-out'),
       fade('#handle',liftStart,liftDuration*.6,1,0),
-      fade('#reply-postage',arrival-270,270,0,1),fade('#empty',arrival-240,240,0,1),
+      fade('#postage-placeholder',arrival-270,270,0,1),fade('#empty',arrival-240,240,0,1),
 
       // Done starts a separate, manually triggered playback from the editor.
       track('#card',editAt,820,card(16,-15),card(15,155)),track('#keyboard',editAt,450,y(0),y(325)),
       fade('#fonts',editAt,260,1,0),track('#fonts',editAt,400,y(0),y(155)),fade('#handle',editAt,420,0,1),
+      fade('#postage-placeholder',editAt+820,180,1,0),
+      track('#reply-postage',editAt+820,320,{...y(-4),opacity:0},{...y(0),opacity:1},ease),
       track('#card',editAt+1300,1000,card(15,155),card(44.1,144,.9068,2)),
       fade('#nav-edit',editAt+1300,400,1,0),fade('#nav-back',editAt+1300,400,0,1),
       track('#send-area',editAt+1770,630,y(110),y(0)),fade('#send-area',editAt+1770,320,0,1)
@@ -52,7 +53,7 @@
     return {tracks,editAt,endAt:editAt+2400};
   }
   const variants={
-    reply:replyFlow(handwriting,writingStarts,writingEnds,3460),
+    reply:replyFlow(handwriting,writingStarts,writingEnds,writingEnds+760),
     magic:replyFlow(magicText,magicArrival,400,magicArrival)
   };
   const stamp=[
