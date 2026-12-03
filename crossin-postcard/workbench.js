@@ -3,6 +3,7 @@
   const motion=window.postcardMotion;
   const stage=window.postcardStage;
   const cue=(name,start,end,detail)=>({name,start,end,detail});
+  const letterExit=cue('邮票与底部按钮淡出',0,motion.letterExitMs,'原信邮票和底部按钮同步线性淡出。');
   function doneGroup(key){
     return {trigger:'点击 Done',offset:motion.variants[key].editAt,cues:[
       cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
@@ -17,6 +18,7 @@
       textLabel:'摘录逐行淡入',textValue:'0.50 s · 3 行',
       groups:[{trigger:'点击 Reply',offset:0,cues:[
         cue('原信淡出',0,330,'原信正文整段淡出，照片与圆戳开始移动。'),
+        letterExit,
         cue('照片与圆戳落定',0,1360,'照片等比缩小，圆戳平移。此时卡片仍在原位。'),
         cue('首行显现',1360,1580,'每行整行淡入 220 ms，相邻两行错开 140 ms。'),
         cue('三行显全',1360,1860,'末行和收引号一起显全，此刻卡片仍在原位。'),
@@ -29,6 +31,7 @@
       textLabel:'文字移动',textValue:'1.80 s · 连续缓动',
       groups:[{trigger:'点击 Reply',offset:0,cues:[
         cue('原文开始收短',0,230,'起始短语持续可见，其余笔迹柔和淡出，同时整段已开始缩小、移动。'),
+        letterExit,
         cue('摘录接续',150,580,'保留的短语衔接三行摘录，位置、字号和颜色沿同一条缓动曲线继续变化。'),
         cue('图文与圆戳落定',0,1800,'照片保持比例，圆戳保持尺寸，摘录收至灰色小字。卡片与键盘在这段移动中就位。')
       ]},doneGroup('magic')]

@@ -6,6 +6,7 @@
   const card = (x,y,k=1,angle=0) => ({transform:'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+k+')','--card-scale':String(k)});
   const y = n => ({transform:'translateY('+n+'px)'});
   const moveAndScale = (x,y,k) => ({transform:'translate('+x+'px,'+y+'px) scale('+k+')'});
+  const letterExitMs=400;
   const writingStarts=1360;
   const lineGap=140, lineDuration=220;
   const writingEnds=writingStarts+2*lineGap+lineDuration;
@@ -29,8 +30,9 @@
   function replyFlow(textTracks,arrival,liftStart,editAt){
     const liftDuration=editAt-liftStart;
     const tracks=[
-      fade('#received-print',0,180,1,0),fade('#surround',0,530,1,0),fade('#actions',0,400,1,0),
-      fade('#postal',0,900,1,0),fade('#paper',0,820,0,1),fade('#sender',0,1050,0,1),
+      fade('#received-print',0,180,1,0),fade('#surround',0,530,1,0),
+      ...['#actions','#postal'].map(selector=>fade(selector,0,letterExitMs,1,0)),
+      fade('#paper',0,820,0,1),fade('#sender',0,1050,0,1),
       track('#photo',0,arrival,moveAndScale(0,0,1),moveAndScale(3,67,241/382),sharedEase),
       track('#circle',0,arrival,{translate:'0px 0px'},{translate:'-93.405px -293.705px'},sharedEase),
       ...textTracks,
@@ -63,5 +65,5 @@
     track('#new-card',300,420,{width:'175px'},{width:'237px'}),
     track('#reply',300,420,{left:'207px',width:'111px'},{left:'269px',width:'141px'})
   ];
-  window.postcardMotion={variants,stamp,stampEnd:720};
+  window.postcardMotion={variants,stamp,stampEnd:720,letterExitMs};
 })();

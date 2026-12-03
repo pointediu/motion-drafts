@@ -40,7 +40,7 @@
 #quote-open{left:-8.29px;top:-6.19px}
 #quote-close{left:120.72px;top:26.81px}
 /* The initial print supplies only the stationary details. Photo, text and postmark are live. */
-#received-print{mask:url(assets/received-detail-mask.svg) center/100% 100% no-repeat}
+#received-print{mask:url(assets/received-detail-mask.svg?v=handoff9) center/100% 100% no-repeat}
 
 :root{--line:#dfe0d9;--muted:#63695f;--soft:#e8eee8;--ink:#20221e}
 html,body{background:#f3f3ef;color:var(--ink)}
