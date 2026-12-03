@@ -30,7 +30,8 @@
       for(const [prop,value] of Object.entries(track.from)){
         const key=track.selector+'/'+prop;
         if(!initialized.has(key)){
-          el.style[prop]=value;
+          if(prop.startsWith('--'))el.style.setProperty(prop,value);
+          else el.style[prop]=value;
           initialized.add(key);
         }
       }

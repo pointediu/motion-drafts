@@ -9,15 +9,14 @@
       summary:'点击 Reply 后，原信重排为引用区。输入回信并点击 Done，再进入发送预览。',
       groups:[
         {trigger:'点击 Reply',offset:0,cues:[
-          cue('原文截为三行',0,260,'收起后续文字，保留前三行并补齐摘录末尾。此时仍为原字号、蓝色。'),
-          cue('摘录在原位变灰',260,460,'三行摘录从深蓝变为灰色 #A6A6A6，位置与字号保持原样。'),
-          cue('摘录与圆戳同步就位',460,1460,'摘录边移向照片右侧边缩至 70%。圆戳沿直线等大平移，两者同时起步、减速和落定。'),
-          cue('照片收至左侧',0,1460,'照片从 382 × 287 pt 收为 182 × 243 pt。'),
+          cue('原文截为三行',0,260,'保留开头，余文收为三行摘录。此时仍是原字号和深蓝色。'),
+          cue('三者同步起步',260,860,'照片、摘录与圆戳一起移动。点此查看途中一帧：照片保持原比例，摘录正在缩小并变灰。'),
+          cue('落入回信版式',860,1460,'横图等比收至约 241 × 181 pt。摘录落在右侧，缩至 70%，由深蓝过渡至灰色 #A6A6A6。圆戳全程保持原尺寸。'),
           cue('键盘升起',1700,2400,'卡片上移 171 pt，进入编辑态并等待输入。')
         ]},
         {trigger:'点击 Done',offset:motion.editAt,cues:[
           cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
-          cue('进入发送预览',1300,2400,'整张明信片缩至 90.7%，顺时针转 2°，发送按钮随后就位。')
+          cue('进入发送预览',1300,2400,'明信片缩至 90.7%，顺时针转 2°。引用圆戳的外圈保持 70 pt，发送按钮随后就位。')
         ]}
       ]
     },
@@ -66,7 +65,8 @@
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=spec.summary;
     $('duration').textContent=spec.duration;
-    $('shape-ease-label').textContent=key==='reply'?'照片曲线':'按钮曲线';
+    $('shape-ease-label').textContent=key==='reply'?'照片、摘录与圆戳':'按钮曲线';
+    $('shape-ease').textContent=key==='reply'?'(0.36, 0, 0.18, 1)':'(0.22, 0.72, 0.20, 1)';
     $('text-ease').hidden=key!=='reply';
     $('phases').replaceChildren(...spec.groups.map(group=>makeGroup(key,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';

@@ -1,6 +1,7 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#eae9e6;color:#181a17;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button,textarea,a{font:inherit;-webkit-tap-highlight-color:transparent}button{appearance:none;background:none;border:0;padding:0;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #5074b0;outline-offset:2px}button:disabled{cursor:default}img{display:block;pointer-events:none;user-select:none}button{touch-action:manipulation}[hidden]{display:none!important}#device{width:430px;height:932px;position:absolute;left:50%;top:0;transform-origin:top center;background:linear-gradient(180deg,#fafafb 0%,#fff 16%,#fff 90%);overflow:clip;isolation:isolate;border-radius:32px;box-shadow:0 12px 58px #16161420}#device>*{position:absolute}#surround{inset:0;background:url(assets/received-surround.webp) center/100% 100%}
-#card{left:0;top:0;width:398px;height:562px;background:white;overflow:clip;transform:translate(16px,156px);transform-origin:0 0;margin:0}#device[data-raised] #card{box-shadow:0 4px 18px #2623180c}#card>*{position:absolute}#paper{left:0;top:0;width:398px;height:299px;background:url(assets/paper.png) center/cover;opacity:0}#photo{left:8px;top:12px;width:382px;height:287px;background:url(assets/liberty.jpg) center/cover}#sender,#finished-quote,#reply-postage,#empty{opacity:0}
-#circle{left:299.6px;top:332px;width:70.1px;height:69.4px;transform-origin:0 0;mix-blend-mode:multiply}#postal,#reply-postage{left:278px;top:311px;width:112px;height:251px}#sender{left:327px;top:28px;width:63px;height:24px}#location{left:8px;top:522px;width:382px;height:24px}#finished-quote{left:0;top:0;width:398px;height:299px}#received-print{inset:0;width:398px;height:562px}#empty,#message{left:8px;top:311px}#empty{width:267px;height:207px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:19px/1.32 "Kaiti SC",Georgia,serif;color:#213c61;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}#device.custom #message,#device.editing #message{visibility:visible}#device[data-font="1"] #message{font-family:ui-monospace,monospace;font-size:17px}#device[data-font="2"] #message{font-family:system-ui,sans-serif;font-size:17px}
+#card{left:0;top:0;width:398px;height:562px;background:white;overflow:clip;transform:translate(16px,156px);transform-origin:0 0;margin:0}#device[data-raised] #card{box-shadow:0 4px 18px #2623180c}#card>*{position:absolute}#paper{left:0;top:0;width:398px;height:299px;background:url(assets/paper.png) center/cover;opacity:0}#photo{left:8px;top:12px;width:382px;height:287px;transform-origin:0 0;background:url(assets/liberty.jpg) center/cover}#sender,#reply-postage,#empty{opacity:0}
+@property --card-scale{syntax:"<number>";inherits:true;initial-value:1}
+#circle{left:299.611px;top:332px;width:70.068px;height:69.394px;transform-origin:center;scale:calc(1 / var(--card-scale,1));mix-blend-mode:multiply}#postal,#reply-postage{left:278px;top:311px;width:112px;height:251px}#sender{left:327px;top:28px;width:63px;height:24px}#location{left:8px;top:522px;width:382px;height:24px}#received-print{inset:0;width:398px;height:562px}#empty,#message{left:8px;top:311px}#empty{width:267px;height:207px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:19px/1.32 "Kaiti SC",Georgia,serif;color:#213c61;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}#device.custom #message,#device.editing #message{visibility:visible}#device[data-font="1"] #message{font-family:ui-monospace,monospace;font-size:17px}#device[data-font="2"] #message{font-family:system-ui,sans-serif;font-size:17px}
 #actions{left:0;top:801px;width:430px;height:107px}#actions>button,#new-card{position:absolute;top:25px;height:56px}#new-card{left:20px;width:175px}#reply{left:207px;width:111px}#stamp{left:330px;width:80px}#new-card img,#reply img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:31px}#new-card img{width:146px}#reply img{width:80px}
 /* Each Figma button outline morphs as one path. Its handwritten label stays centred. */
 .button-outline{position:absolute;left:-4px;top:-6px;display:block;overflow:visible;pointer-events:none;fill:#000}
@@ -15,26 +16,27 @@
 
 #device.has-text #enabled-done{opacity:var(--done-ink,1)}
 #quote{left:0;top:0;width:262px;height:207px;transform-origin:0 0;transform:translate(7.87px,313.55px);color:rgb(19 54 103);pointer-events:none}
-#quote i,#quote .remaining{position:absolute;left:0;display:block}
-#quote .ink{width:257px;background:currentColor;mask-image:url(assets/letter-ink.webp);mask-repeat:no-repeat;mask-size:257px 203.5px;-webkit-mask-image:url(assets/letter-ink.webp);-webkit-mask-repeat:no-repeat;-webkit-mask-size:257px 203.5px}
-#quote .first{top:0;height:21px}
-#quote .second{top:21px;height:23.5px;mask-position:0 -21px}
-#quote .third{top:44.5px;height:22px;mask-position:0 -44.5px}
-#quote .remaining{top:66.5px;width:257px;height:137px;mask-image:linear-gradient(to bottom,#000 47%,transparent 53%);mask-repeat:no-repeat;mask-size:100% 230%;mask-position:0 0}
-#quote .rest{inset:0;height:137px;mask-position:0 -66.5px}
-#quote .ending{left:221.6px;top:45.3px;width:38.57px;height:20.72px;background:currentColor;mask:url(assets/quote-ending.webp) center/100% 100% no-repeat;opacity:0}
+#quote i,#cut-tail,#quote-marks{position:absolute;top:0;left:0;display:block}
+#quote .ink{width:257px;height:203.5px;background:currentColor;mask:url(assets/letter-ink.webp) 0 0/257px 203.5px no-repeat}
+#quote .first{width:152px;height:21px}
+#cut-tail{width:257px;height:203.5px;mask-image:linear-gradient(to bottom,#000 47%,transparent 53%);mask-repeat:no-repeat;mask-size:100% 230%;mask-position:0 0}
+#cut-tail .rest{clip-path:polygon(152px 0,100% 0,100% 100%,0 100%,0 21px,152px 21px)}
+#excerpt-rest{width:172.143px;height:60px;background:currentColor;mask:url(assets/excerpt-ink.webp) 0 0/100% 100% no-repeat;clip-path:inset(20px 0 0);opacity:0}
+#quote-marks{opacity:0}
+#quote-marks img{position:absolute;width:10px;height:8.571px;max-width:none}
+#quote-marks img:first-child{left:-11.84px;top:-8.84px}
+#quote-marks img:last-child{left:172.45px;top:38.3px}
 #received-print{--cut-l:7px;--cut-r:272px;--cut-t:310px;--cut-b:519px}
-#finished-quote{--cut-l:203px;--cut-r:387px;--cut-t:221px;--cut-b:265px}
-#received-print,#finished-quote{
+#received-print{
   mask:linear-gradient(#000 0 0) top/100% var(--cut-t) no-repeat,
        linear-gradient(#000 0 0) bottom/100% calc(100% - var(--cut-b)) no-repeat,
        linear-gradient(#000 0 0) left/var(--cut-l) 100% no-repeat,
        linear-gradient(#000 0 0) right/calc(100% - var(--cut-r)) 100% no-repeat;
 }
 
-/* Reveal the live postmark (and the photo/paper beneath it) through both print composites. */
+/* Reveal the live postmark (and the photo/paper beneath it) through the received print. */
 #received-print{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,295px 328px,375px 328px,375px 408px,295px 408px,295px 328px,0 0)}
-#finished-quote{clip-path:polygon(0 0,138px 0,138px 86px,230px 86px,230px 0,100% 0,100% 100%,0 100%)}
+
 
 :root{--line:#dfe0d9;--muted:#63695f;--soft:#e8eee8;--ink:#20221e}
 html,body{background:#f3f3ef;color:var(--ink)}
