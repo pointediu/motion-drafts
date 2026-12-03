@@ -7,36 +7,32 @@
 .button-outline{position:absolute;left:-4px;top:-6px;display:block;overflow:visible;pointer-events:none;fill:#000}
 #stamp:before{content:"";position:absolute;inset:-6px -4px;background:url(assets/stamp-button.webp) center/100% 100% no-repeat;pointer-events:none}
 
-.head{left:0;top:0;width:430px;height:118px;opacity:0}#enabled-done{left:344px;top:62px;width:74px;height:47px;background:url(assets/done-top.webp) -344px -62px/430px 118px;clip-path:inset(4px 4px round 22px);opacity:0}.hot{position:absolute;z-index:1}#close{left:12px;top:55px;width:54px;height:57px}#done{left:340px;top:56px;width:79px;height:58px}#fonts{left:0;top:548px;width:430px;height:67px;background:url(assets/font-tools.webp) center/cover;opacity:0;display:flex;align-items:center;justify-content:center}#fonts button{width:89px;height:42px;border-radius:28px}#fonts button[aria-pressed=true]:focus-visible{outline:2px solid #567c92}#device[data-font="1"] #fonts button:nth-child(2),#device[data-font="2"] #fonts button:nth-child(3){background:#839ab51f}
+#reply-chrome{left:0;top:0;width:430px;opacity:0;pointer-events:none}
+.reply-status{display:block}
+.reply-toolbar{position:relative;height:64px;background:linear-gradient(180deg,#fbf9f4 20.313%,rgb(251 249 244 / .8) 64.553%,rgb(251 249 244 / 0) 100%)}
+.nav-close,#nav-back,.nav-done{position:absolute;display:block}
+.nav-close,#nav-back{top:18px;left:20px}
+#nav-back{opacity:0}
+.nav-done{top:-2.677px;left:326.56px;color:#ccc}
+#device.has-text .nav-done,#device[data-composed] .nav-done{color:#121212}
+.hot{position:absolute;z-index:1}#close{left:12px;top:55px;width:54px;height:57px}#done{left:340px;top:56px;width:79px;height:58px}#fonts{left:0;top:548px;width:430px;height:67px;background:url(assets/font-tools.webp) center/cover;opacity:0;display:flex;align-items:center;justify-content:center}#fonts button{width:89px;height:42px;border-radius:28px}#fonts button[aria-pressed=true]:focus-visible{outline:2px solid #567c92}#device[data-font="1"] #fonts button:nth-child(2),#device[data-font="2"] #fonts button:nth-child(3){background:#839ab51f}
 #keyboard{left:0;top:615px;width:430px;height:317px;background:url(assets/edit-keys.webp) center/cover;transform:translateY(325px)}#keyboard button{position:absolute;border-radius:8px}#keyboard button:active{background:#88a5c333}#keyboard .alternate{background:white;color:#292a2b;font:23px/1 system-ui,sans-serif}#handle{left:130px;top:904px;width:170px;height:28px}#send-area{left:0;top:801px;width:430px;height:107px;transform:translateY(110px);opacity:0;background:url(assets/send-footer.webp) center/cover}#send{left:18px;top:23px;width:394px;height:60px}
 #veil{inset:0;background:#0003;z-index:4}#veil .dialog{position:absolute;left:43px;top:402px;width:344px;height:158px;background:url(assets/discard-dialog.webp) center/cover;border-radius:32px;box-shadow:0 5px 18px #0002}#veil button{position:absolute;bottom:15px;width:43%;height:53px}#cancel{left:5%}#confirm{right:5%}
 #status-ink{left:0;top:0;width:430px;height:54px;pointer-events:none}
 
 #device.native-keyboard #keyboard{visibility:hidden}
 
-#device.has-text #enabled-done{opacity:var(--done-ink,1)}
-#quote{left:0;top:0;width:262px;height:207px;transform-origin:0 0;transform:translate(7.87px,313.55px);color:rgb(19 54 103);pointer-events:none}
-#quote i,#cut-tail,#quote-marks{position:absolute;top:0;left:0;display:block}
-#quote .ink{width:257px;height:203.5px;background:currentColor;mask:url(assets/letter-ink.webp) 0 0/257px 203.5px no-repeat}
-#quote .first{width:152px;height:21px}
-#cut-tail{width:257px;height:203.5px;mask-image:linear-gradient(to bottom,#000 47%,transparent 53%);mask-repeat:no-repeat;mask-size:100% 230%;mask-position:0 0}
-#cut-tail .rest{clip-path:polygon(152px 0,100% 0,100% 100%,0 100%,0 21px,152px 21px)}
-#excerpt-rest{width:172.143px;height:60px;background:currentColor;mask:url(assets/excerpt-ink.webp) 0 0/100% 100% no-repeat;clip-path:inset(20px 0 0);opacity:0}
-#quote-marks{opacity:0}
-#quote-marks img{position:absolute;width:10px;height:8.571px;max-width:none}
-#quote-marks img:first-child{left:-11.84px;top:-8.84px}
-#quote-marks img:last-child{left:172.45px;top:38.3px}
-#received-print{--cut-l:7px;--cut-r:272px;--cut-t:310px;--cut-b:519px}
-#received-print{
-  mask:linear-gradient(#000 0 0) top/100% var(--cut-t) no-repeat,
-       linear-gradient(#000 0 0) bottom/100% calc(100% - var(--cut-b)) no-repeat,
-       linear-gradient(#000 0 0) left/var(--cut-l) 100% no-repeat,
-       linear-gradient(#000 0 0) right/calc(100% - var(--cut-r)) 100% no-repeat;
-}
-
-/* Reveal the live postmark (and the photo/paper beneath it) through the received print. */
-#received-print{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,295px 328px,375px 328px,375px 408px,295px 408px,295px 328px,0 0)}
-
+#quote{left:7.87px;top:313.55px;width:257px;height:203.5px;pointer-events:none;background:#133667;mask:url(assets/letter-ink.webp) center/100% 100% no-repeat}
+#excerpt{left:262.99px;top:219.89px;width:120.5px;height:42px;pointer-events:none}
+#excerpt i{display:block;position:absolute;inset:0;background-image:url(assets/excerpt-writing.webp);background-size:361.5px 1804px;background-repeat:no-repeat}
+#excerpt .line-1{background-position-x:0}
+#excerpt .line-2{background-position-x:-120.5px}
+#excerpt .line-3{background-position-x:-241px}
+#quote-open,#quote-close{position:absolute;width:7px;height:6px;max-width:none;opacity:0}
+#quote-open{left:-8.29px;top:-6.19px}
+#quote-close{left:120.72px;top:26.81px}
+/* The initial print supplies only the stationary details. Photo, text and postmark are live. */
+#received-print{mask:url(assets/received-detail-mask.svg) center/100% 100% no-repeat}
 
 :root{--line:#dfe0d9;--muted:#63695f;--soft:#e8eee8;--ink:#20221e}
 html,body{background:#f3f3ef;color:var(--ink)}

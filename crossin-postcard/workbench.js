@@ -5,14 +5,14 @@
   const cue=(name,start,end,detail)=>({name,start,end,detail});
   const scenes={
     reply:{
-      name:'回信流程', duration:'2.40 s × 2',
+      name:'回信流程', duration:'2.70 s + 2.40 s',
       summary:'点击 Reply 后，原信重排为引用区。输入回信并点击 Done，再进入发送预览。',
       groups:[
         {trigger:'点击 Reply',offset:0,cues:[
-          cue('原文截为三行',0,260,'保留开头，余文收为三行摘录。此时仍是原字号和深蓝色。'),
-          cue('三者同步起步',260,860,'照片、摘录与圆戳一起移动。点此查看途中一帧：照片保持原比例，摘录正在缩小并变灰。'),
-          cue('落入回信版式',860,1460,'横图等比收至约 241 × 181 pt。摘录落在右侧，缩至 70%，由深蓝过渡至灰色 #A6A6A6。圆戳全程保持原尺寸。'),
-          cue('键盘升起',1700,2400,'卡片上移 171 pt，进入编辑态并等待输入。')
+          cue('原信淡出',0,330,'正文在原位整段淡出，同时照片与圆戳开始移动。'),
+          cue('图与戳落定',0,1360,'照片等比收至约 241 × 181 pt，圆戳保持原尺寸。键盘随卡片上移就位，照片上缘融入导航渐变。'),
+          cue('摘录起笔',1360,1770,'灰色手写字从照片右下方起笔。点此查看第一行写完的画面。'),
+          cue('三行写完',1360,2700,'沿原稿笔迹从左向右书写，换行时短暂提笔，最后收起笔锋。')
         ]},
         {trigger:'点击 Done',offset:motion.editAt,cues:[
           cue('收起键盘',0,820,'键盘收起，卡片回到画板中央。'),
@@ -65,7 +65,7 @@
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=spec.summary;
     $('duration').textContent=spec.duration;
-    $('shape-ease-label').textContent=key==='reply'?'照片、摘录与圆戳':'按钮曲线';
+    $('shape-ease-label').textContent=key==='reply'?'照片与圆戳曲线':'按钮曲线';
     $('shape-ease').textContent=key==='reply'?'(0.36, 0, 0.18, 1)':'(0.22, 0.72, 0.20, 1)';
     $('text-ease').hidden=key!=='reply';
     $('phases').replaceChildren(...spec.groups.map(group=>makeGroup(key,group)));

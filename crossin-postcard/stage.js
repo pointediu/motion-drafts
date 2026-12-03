@@ -67,7 +67,7 @@
     replyTime=time;
     renderReply(time);
     phone.toggleAttribute('data-raised',time>150);
-    phone.style.setProperty('--done-ink',String(Math.max(0,1-Math.max(0,time-editAt)/430)));
+    phone.toggleAttribute('data-composed',time>editAt);
   }
   function setActive(id,active){
     const el=$(id);
