@@ -40,7 +40,28 @@
     });
     return time=>{for(const a of animations)a.currentTime=time;};
   }
-  const renderReply=createTimeline(reply), renderStamp=createTimeline(stamp);
+  const renderReply=createTimeline(reply), renderButtonLayout=createTimeline(stamp);
+  const outlines=[...$('actions').querySelectorAll('.button-outline')];
+  for(const svg of outlines){
+    svg.pauseAnimations();
+    svg.setCurrentTime(0);
+    const path=svg.querySelector('path');
+    const timing=stamp.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
+    const morph=document.createElementNS(svg.namespaceURI,'animate');
+    morph.setAttribute('attributeName','d');
+    morph.setAttribute('values',path.getAttribute('d')+';'+path.dataset.expanded);
+    morph.setAttribute('begin',timing.start+'ms');
+    morph.setAttribute('dur',timing.duration+'ms');
+    morph.setAttribute('calcMode','spline');
+    morph.setAttribute('keyTimes','0;1');
+    morph.setAttribute('keySplines',timing.easing.slice('cubic-bezier('.length,-1).replaceAll(',',' '));
+    morph.setAttribute('fill','freeze');
+    path.append(morph);
+  }
+  function renderStamp(time){
+    renderButtonLayout(time);
+    for(const svg of outlines)svg.setCurrentTime(time/1000);
+  }
   function seekReply(time){
     replyTime=time;
     renderReply(time);

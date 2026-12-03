@@ -9,10 +9,10 @@
       summary:'点击 Reply 后，原信重排为引用区。输入回信并点击 Done，再进入发送预览。',
       groups:[
         {trigger:'点击 Reply',offset:0,cues:[
-          cue('照片与圆戳就位',0,1350,'照片收为 182 × 243 pt。圆戳从 (299.6, 332) 平移至 (150.2, 7.3)，全程 70.1 × 69.4 pt。'),
-          cue('正文在下方缩小',0,580,'以正文左上角为锚点，文字在原信下方缩至 70%，前三行收紧。520 ms 时已变为灰色 #A6A6A6。'),
-          cue('灰色摘录停留',580,700,'小字在原信下方停留 120 ms。'),
-          cue('摘录移至右侧',700,1350,'整组小字移至照片右侧，字号、行距和灰度固定。'),
+          cue('原文截为三行',0,260,'收起后续文字，保留前三行并补齐摘录末尾。此时仍为原字号、蓝色。'),
+          cue('摘录在原位变灰',260,460,'三行摘录从深蓝变为灰色 #A6A6A6，位置与字号保持原样。'),
+          cue('摘录与圆戳同步就位',460,1460,'摘录边移向照片右侧边缩至 70%。圆戳沿直线等大平移，两者同时起步、减速和落定。'),
+          cue('照片收至左侧',0,1460,'照片从 382 × 287 pt 收为 182 × 243 pt。'),
           cue('键盘升起',1700,2400,'卡片上移 171 pt，进入编辑态并等待输入。')
         ]},
         {trigger:'点击 Done',offset:motion.editAt,cues:[
@@ -26,8 +26,8 @@
       summary:'点击右下角邮戳按钮，New Postcard 和 Reply 展宽。两个按钮之间保留 12 pt。',
       groups:[{trigger:'点击邮戳按钮',offset:0,cues:[
         cue('按钮按下',0,110,'底部按钮以中心为锚点缩至 92%。'),
-        cue('邮戳按钮收起',110,330,'按钮继续缩至 70% 并淡出。'),
-        cue('两个按钮展宽',230,720,'New Postcard 从 175 展宽至 237 pt，Reply 从 111 展宽至 141 pt。')
+        cue('邮戳按钮收起',110,300,'邮戳按钮缩至 70% 并完全淡出，其余两个按钮保持原位。'),
+        cue('两个按钮展宽',300,720,'New Postcard 从 175 展宽至 237 pt，Reply 从 111 展宽至 141 pt，间距保持 12 pt。')
       ]}]
     }
   };
@@ -66,7 +66,7 @@
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=spec.summary;
     $('duration').textContent=spec.duration;
-    $('shape-ease-label').textContent=key==='reply'?'照片与圆戳曲线':'按钮曲线';
+    $('shape-ease-label').textContent=key==='reply'?'照片曲线':'按钮曲线';
     $('text-ease').hidden=key!=='reply';
     $('phases').replaceChildren(...spec.groups.map(group=>makeGroup(key,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
