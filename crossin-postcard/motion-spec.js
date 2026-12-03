@@ -10,18 +10,20 @@
   const editAt=2400, endAt=4800;
   const reply=[
     track('#photo',0,1350,shape(8,12,382,287),shape(8,28,182,243)),
-    track('#circle',0,1350,{left:'299.6px',top:'332px',transform:'rotate(0deg)'},{left:'143px',top:'16.6px',transform:'rotate(-13.67deg)'}),
+    // Preserve the destination centre from the artwork, with the original stamp upright.
+    track('#circle',0,1350,{transform:'translate(0px,0px)'},{transform:'translate(-149.4px,-324.7px)'}),
     fade('#received-print',0,180,1,0),fade('#surround',0,530,1,0),fade('#actions',0,400,1,0),
     fade('#postal',0,900,1,0),fade('#paper',0,820,0,1),fade('#sender',0,1050,0,1),
 
     // Preserve the handwriting of the shared first three lines. Remove only the
     // unquoted lines and reveal the few additional characters in the excerpt.
     track('#quote .remaining',0,490,{maskPosition:'0% 0%'},{maskPosition:'0% 100%'},textEase),
-    track('#quote',120,1220,quote(7.87,313.55,1),quote(203.89,222.92,.70),textEase),
-    track('#quote',410,820,{color:'rgb(19,54,103)'},{color:'rgb(166,166,166)'},textEase),
-    track('#quote .second',120,1220,y(0),y(-3),textEase),
-    track('#quote .third',120,1220,y(0),y(-6),textEase),
-    fade('#quote .ending',1050,270,0,1),
+    track('#quote',0,580,quote(7.87,313.55,1),quote(7.87,313.55,.70),textEase),
+    track('#quote',70,450,{color:'rgb(19,54,103)'},{color:'rgb(166,166,166)'},textEase),
+    track('#quote .second',0,580,y(0),y(-3),textEase),
+    track('#quote .third',0,580,y(0),y(-6),textEase),
+    fade('#quote .ending',430,140,0,1),
+    track('#quote',700,650,quote(7.87,313.55,.70),quote(203.89,222.92,.70),textEase),
 
     fade('#finished-quote',1350,160,0,1),fade('#reply-postage',1350,280,0,1),fade('#empty',1350,290,0,1),
     track('#card',1700,700,card(16,156),card(16,-15)),track('#keyboard',1700,650,y(325),y(0)),

@@ -1,6 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片交互</title><link rel="stylesheet" href="style.css?v=manual2"></head>
-<body><div id="viewport">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=handoff3"></head>
+<body>
+<div class="workbench">
+  <nav class="catalog" aria-label="动效目录">
+    <h2>动效目录</h2>
+    <div class="choices">
+      <button class="scene" data-scene="reply" aria-pressed="true"><span class="mini photo-mini"></span><span><strong>回信流程</strong><small>2.40 s × 2</small></span></button>
+      <button class="scene" data-scene="stamp" aria-pressed="false"><span class="mini stamp-mini"></span><span><strong>邮戳按钮收起</strong><small>0.72 s</small></span></button>
+    </div>
+  </nav>
+  <section class="stage-column" aria-label="手动交互预览"><div id="viewport">
 <main id="device" aria-label="明信片交互原型">
 <div id="surround"></div>
 <article id="card" aria-label="Molly 的明信片">
@@ -27,4 +36,16 @@
 <div id="keyboard" aria-label="键盘"></div><div id="send-area"><button id="send" class="hot" aria-label="Send Postcard"></button></div>
 <img id="handle" src="assets/home-handle.webp" alt="">
 <div id="veil" hidden><div class="dialog" role="alertdialog" aria-label="放弃这次回信？"><button id="cancel" aria-label="Cancel"></button><button id="confirm" aria-label="Confirm"></button></div></div>
-</main></div><div id="tools"><button id="reset" type="button"><span aria-hidden="true">↺</span> 重置</button></div><script src="motion-spec.js?v=manual2"></script><script src="stage.js?v=manual2"></script></body></html>
+</main></div><div id="tools"><button id="reset" type="button"><span aria-hidden="true">↺</span> 重置</button></div></section>
+  <aside class="parameters" aria-labelledby="params-title">
+    <div class="panel-head"><h2 id="params-title">研发参数</h2><button id="copy-params" type="button">复制 JSON</button></div>
+    <p id="scene-summary"></p>
+    <dl class="facts">
+      <div><dt>动效时长</dt><dd id="duration"></dd></div>
+      <div><dt>设计画板</dt><dd>430 × 932 pt</dd></div>
+      <div><dt id="shape-ease-label">照片与圆戳曲线</dt><dd>(0.22, 0.72, 0.20, 1)</dd></div>
+      <div id="text-ease"><dt>文字曲线</dt><dd>(0.36, 0, 0.18, 1)</dd></div>
+    </dl>
+    <div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="phases"></div>
+  </aside>
+</div><script src="motion-spec.js?v=handoff3"></script><script src="stage.js?v=handoff3"></script><script src="workbench.js?v=handoff3"></script></body></html>

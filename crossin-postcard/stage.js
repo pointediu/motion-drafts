@@ -175,5 +175,23 @@
     key(104,193,222,43,'空格',' ');key(330,193,94,43,'换行','\n');
     key(24,245,52,56,'表情','emoji');
   }
+  function inspect(scene,time){
+    cancelAnimationFrame(frame);
+    field.blur();
+    if(scene==='stamp'){
+      seekReply(0);
+      stamped=time===stampEnd;
+      renderStamp(time);
+      setView(stamped || time===0?'letter':'inspection');
+      return;
+    }
+    renderStamp(stamped?stampEnd:0);
+    seekReply(time);
+    if(time===editAt)setView('editing');
+    else if(time===endAt)setView('preview');
+    else if(time===0)setView('letter');
+    else setView('inspection');
+  }
+  window.postcardStage={inspect,reset:()=>returnToLetter(true)};
   returnToLetter(true);
 })();
