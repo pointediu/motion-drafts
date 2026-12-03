@@ -1,143 +1,179 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const phone=$('device'), field=$('message');
-  const params=new URLSearchParams(location.search);
-  const sceneKey=params.get('flow')==='stamp'?'stamp':'reply';
-  const embedded=params.has('stage') && parent!==window;
-  const scene=window.postcardMotion[sceneKey];
-  document.documentElement.className=embedded?'embedded':'standalone';
-  document.querySelector('.switcher a[href="?flow='+sceneKey+'"]').setAttribute('aria-current','page');
-  const animations=[], initialized=new Set();
-  let time=0,frame=0,reverseTarget=0,editing=false,font=0,layout='letters',uppercase=false;
+  const phone=$('device'), viewport=$('viewport'), field=$('message');
+  const {reply,stamp,editAt,endAt,stampEnd}=window.postcardMotion;
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let view='letter', stamped=false, frame=0, replyTime=0;
+  let layout='letters', uppercase=false;
+
   function size(){
-    const reserve=!embedded && innerWidth<=700 ? 49 : 0;
-    const h=innerHeight-reserve,scale=Math.min(innerWidth/430,h/932);
+    const scale=Math.min(viewport.clientWidth/430,viewport.clientHeight/932);
     phone.style.transform='translateX(-50%) scale('+scale+')';
-    phone.style.top=Math.max(0,(h-932*scale)/2)+'px';
+    phone.style.top=(viewport.clientHeight-932*scale)/2+'px';
   }
+  new ResizeObserver(size).observe(viewport);
+  size();
+
   function nativeInput(){
-    const view=window.visualViewport;
-    const open=editing && document.activeElement===field && view && innerHeight-view.height>110;
-    phone.classList.toggle('native-keyboard',Boolean(open));
+    const vv=window.visualViewport;
+    const showing=view==='editing' && document.activeElement===field && vv && innerHeight-vv.height>110;
+    phone.classList.toggle('native-keyboard',Boolean(showing));
   }
-  size();addEventListener('resize',size);
   window.visualViewport?.addEventListener('resize',nativeInput);
-  field.addEventListener('focus',nativeInput);field.addEventListener('blur',()=>phone.classList.remove('native-keyboard'));
-  for(const group of scene.phases){
-    for(const track of group.tracks){
+  field.addEventListener('focus',nativeInput);
+  field.addEventListener('blur',()=>phone.classList.remove('native-keyboard'));
+
+  function createTimeline(tracks){
+    const initialized=new Set();
+    const animations=tracks.map(track=>{
       const el=document.querySelector(track.selector);
       for(const [prop,value] of Object.entries(track.from)){
         const key=track.selector+'/'+prop;
-        if(!initialized.has(key)){el.style[prop]=value;initialized.add(key);}
+        if(!initialized.has(key)){
+          el.style[prop]=value;
+          initialized.add(key);
+        }
       }
-      const a=el.animate([track.from,track.to],{duration:track.duration,delay:group.start,fill:'forwards',easing:'cubic-bezier('+track.curve.join(',')+')'});
-      a.pause();a.currentTime=0;animations.push(a);
-    }
+      const a=el.animate([track.from,track.to],{duration:track.duration,delay:track.start,fill:'forwards',easing:track.easing});
+      a.pause();a.currentTime=0;
+      return a;
+    });
+    return time=>{for(const a of animations)a.currentTime=time;};
   }
-  function hot(id,on){
-    const el=$(id);el.inert=!on;
-    if(el.tagName==='BUTTON')el.disabled=!on;
-    el.style.pointerEvents=on?'auto':'none';
+  const renderReply=createTimeline(reply), renderStamp=createTimeline(stamp);
+  function seekReply(time){
+    replyTime=time;
+    renderReply(time);
+    phone.toggleAttribute('data-raised',time>150);
+    phone.style.setProperty('--done-ink',String(Math.max(0,1-Math.max(0,time-editAt)/430)));
   }
-  function seek(to){
-    time=Math.max(0,Math.min(scene.duration,to));
-    for(const a of animations)a.currentTime=time;
-    const letter=time===0, stamped=sceneKey==='stamp' && time>=scene.duration;
-    $('initial-actions').style.opacity=sceneKey==='stamp'?Math.max(0,1-time/36):1;
-    $('settled-actions').style.opacity=sceneKey==='stamp'?Math.max(0,(time-650)/70):0;
-    phone.toggleAttribute('data-raised',sceneKey==='reply'&&time>150);
-    editing=!embedded && sceneKey==='reply' && time===scene.editAt;
-    phone.classList.toggle('editing',editing);
-    const ready=sceneKey==='reply' && time===scene.duration;
-    hot('reply',letter||stamped);hot('stamp',letter);
-    hot('done',editing&&Boolean(field.value.trim()));
-    hot('close',!embedded && (editing||ready));
-    hot('send',ready);hot('fonts',editing);hot('keyboard',editing);
-    field.readOnly=!editing;field.tabIndex=editing?0:-1;field.style.pointerEvents=editing?'auto':'none';
-    if(!embedded && sceneKey==='reply' && field.value.trim() && time===scene.editAt)$('enabled-done').style.visibility='visible';
-    else $('enabled-done').style.visibility='';
-    $('enabled-done').classList.toggle('manual-done',editing&&Boolean(field.value.trim()));
-  }
-  function animateTo(to,callback){
-    cancelAnimationFrame(frame);
-    const from=time,start=performance.now(),ms=Math.abs(to-from);
-    if(ms===0 || matchMedia('(prefers-reduced-motion: reduce)').matches){seek(to);callback?.();return;}
-    function tick(now){
-      const t=Math.min(1,(now-start)/ms);
-      seek(from+(to-from)*t);
-      if(t<1)frame=requestAnimationFrame(tick);else callback?.();
-    }
-    frame=requestAnimationFrame(tick);
-  }
-  function trigger(key){
-    if(embedded){parent.postMessage('play-'+key,location.origin);return;}
-    if(sceneKey!==key){const u=new URL(location.href);u.searchParams.set('flow',key);u.searchParams.set('play','1');location.assign(u);return;}
-    animateTo(sceneKey==='stamp'?scene.duration:scene.editAt);
-  }
-  function reset(){
-    cancelAnimationFrame(frame);$('veil').hidden=true;field.blur();field.value='';phone.classList.remove('custom');
-    setFont(0);layout='letters';uppercase=false;keys();seek(0);
-  }
-  function setFont(index){
-    font=index;phone.dataset.font=String(index);
-    [...$('fonts').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===font)));
+  function setActive(id,active){
+    const el=$(id);
+    el.inert=!active;
+    if(el.tagName==='BUTTON')el.disabled=!active;
+    el.style.pointerEvents=active?'auto':'none';
   }
   function updateText(){
+    const hasText=Boolean(field.value.trim());
     phone.classList.toggle('custom',Boolean(field.value));
-    seek(time);
+    phone.classList.toggle('has-text',hasText);
+    setActive('done',view==='editing' && hasText);
   }
+  function setView(next){
+    view=next;
+    const editing=view==='editing';
+    phone.classList.toggle('editing',editing);
+    $('veil').hidden=view!=='discard';
+    setActive('stamp',view==='letter' && !stamped);
+    setActive('reply',view==='letter');
+    setActive('close',editing || view==='preview');
+    setActive('send',view==='preview');
+    setActive('keyboard',editing);setActive('fonts',editing);
+    field.readOnly=!editing;field.tabIndex=editing?0:-1;
+    field.style.pointerEvents=editing?'auto':'none';
+    updateText();
+  }
+  function animate(render,from,to,finish){
+    cancelAnimationFrame(frame);
+    const start=performance.now(),duration=Math.abs(to-from);
+    if(reduceMotion.matches || duration===0){render(to);finish();return;}
+    function tick(now){
+      const t=Math.min(1,(now-start)/duration);
+      render(t===1?to:from+(to-from)*t);
+      if(t<1)frame=requestAnimationFrame(tick);
+      else finish();
+    }
+    render(from);
+    frame=requestAnimationFrame(tick);
+  }
+  function setFont(index){
+    phone.dataset.font=String(index);
+    [...$('fonts').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  }
+  function returnToLetter(clearStamp){
+    cancelAnimationFrame(frame);field.blur();field.value='';
+    if(clearStamp)stamped=false;
+    layout='letters';uppercase=false;setFont(0);keys();
+    renderStamp(stamped?stampEnd:0);seekReply(0);setView('letter');
+  }
+  function openEditor(){
+    setView('opening');
+    animate(seekReply,replyTime,editAt,()=>{
+      setView('editing');
+      if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true});
+    });
+  }
+  $('reply').onclick=openEditor;
+  $('stamp').onclick=()=>{
+    setView('stamping');
+    animate(renderStamp,0,stampEnd,()=>{stamped=true;setView('letter');});
+  };
+  $('done').onclick=()=>{
+    if(view!=='editing' || !field.value.trim())return;
+    field.blur();setView('finishing');
+    animate(seekReply,editAt,endAt,()=>setView('preview'));
+  };
+  $('send').onclick=()=>returnToLetter(false);
+  $('reset').onclick=()=>returnToLetter(true);
+
+  function back(){
+    if(view==='discard'){cancelDiscard();return;}
+    if(view==='preview'){openEditor();return;}
+    if(view!=='editing')return;
+    if(!field.value.trim()){returnToLetter(false);return;}
+    field.blur();seekReply(editAt+820);setView('discard');$('cancel').focus();
+  }
+  function cancelDiscard(){
+    seekReply(editAt);setView('editing');field.focus({preventScroll:true});
+  }
+  $('close').onclick=back;
+  $('confirm').onclick=()=>returnToLetter(false);
+  $('cancel').onclick=cancelDiscard;
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();back();}
+    if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&view==='editing'){e.preventDefault();$('done').click();}
+  });
+  field.addEventListener('input',updateText);
+  [...$('fonts').children].forEach((b,i)=>{
+    b.onpointerdown=e=>e.preventDefault();
+    b.onclick=()=>setFont(i);
+  });
+
   function enter(value){
-    if(!editing)return;
+    if(view!=='editing')return;
     if(value==='shift'){uppercase=!uppercase;keys();return;}
-    if(value==='ABC'||value==='123'||value==='emoji'){layout=value==='emoji'?'emoji':layout==='letters'?'numbers':'letters';keys();return;}
-    let a=field.selectionStart,b=field.selectionEnd;
-    if(value==='delete'){if(a===b)a-=Array.from(field.value.slice(0,a)).at(-1)?.length||0;value='';}
-    field.setRangeText(value,a,b,'end');field.focus({preventScroll:true});updateText();
+    if(value==='switch'){layout=layout==='letters'?'numbers':'letters';keys();return;}
+    if(value==='emoji'){layout=layout==='emoji'?'letters':'emoji';keys();return;}
+    let start=field.selectionStart,end=field.selectionEnd;
+    if(value==='delete'){
+      if(start===end)start-=Array.from(field.value.slice(0,start)).at(-1)?.length||0;
+      value='';
+    }
+    field.setRangeText(value,start,end,'end');
+    if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true});
+    updateText();
   }
   const keybox=$('keyboard');
-  function key(x,y,w,h,name,value,show){
-    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);
+  function key(x,y,w,h,label,value,draw=false){
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);
     Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-    if(show){b.textContent=name;b.className='alternate';}
+    if(draw){b.textContent=label;b.className='alternate';}
     b.onpointerdown=e=>e.preventDefault();b.onclick=()=>enter(value);keybox.append(b);
   }
   function keys(){
     keybox.replaceChildren();
-    const rows=layout==='letters'?['qwertyuiop','asdfghjkl','zxcvbnm']:layout==='numbers'?['1234567890','@#$%&*-+/','!?.,:()']:['🙂😊💌🌷☀️✨🖤🐈🌿💙','🎉👍👋💫🏞🌼🎈☕🌍','💛🗽📮📷💐🌙✉'];
-    const emojiRows=[['🙂','😊','💌','🌷','☀️','✨','🖤','🐈','🌿','💙'],['🎉','👍','👋','💫','🏞','🌼','🎈','☕','🌍'],['💛','🗽','📮','📷','💐','🌙','✉']];
-    rows.forEach((row,i)=>{
-      const chars=layout==='emoji'?emojiRows[i]:Array.from(uppercase?row.toUpperCase():row);
-      chars.forEach((c,j)=>key([6,27,65][i]+43*j,27+i*55,37,44,c,c,layout!=='letters'||uppercase));
-    });
-    key(6,138,47,44,'Shift','shift',false);key(378,138,47,44,'删除','delete',false);
-    key(6,193,92,43,layout==='letters'?'ABC':'abc','ABC',layout!=='letters');
-    key(104,193,222,43,'空格',' ',false);key(330,193,94,43,'换行','\n',false);
-    key(24,245,52,56,'表情','emoji',false);
+    const letters=['qwertyuiop','asdfghjkl','zxcvbnm'];
+    const numbers=['1234567890','@#$%&*-+/','!?.,:()'];
+    const emoji=[['🙂','😊','💌','🌷','☀️','✨','🖤','🐈','🌿','💙'],['🎉','👍','👋','💫','🏞','🌼','🎈','☕','🌍'],['💛','🗽','📮','📷','💐','🌙','✉']];
+    const rows=layout==='emoji'?emoji:layout==='numbers'?numbers:letters;
+    rows.forEach((row,i)=>Array.from(row).forEach((char,j)=>{
+      const c=uppercase?char.toUpperCase():char;
+      key([6,27,65][i]+43*j,27+i*55,37,44,c,c,layout!=='letters'||uppercase);
+    }));
+    key(6,138,47,44,'Shift','shift');key(378,138,47,44,'删除','delete');
+    key(6,193,92,43,layout==='letters'?'ABC':'abc','switch',layout!=='letters');
+    key(104,193,222,43,'空格',' ');key(330,193,94,43,'换行','\n');
+    key(24,245,52,56,'表情','emoji');
   }
-  $('reply').onclick=()=>trigger('reply');$('stamp').onclick=()=>trigger('stamp');
-  $('reset').onclick=reset;
-  field.addEventListener('input',updateText);
-  [...$('fonts').children].forEach((b,i)=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>setFont(i);});
-  $('done').onclick=()=>{if(editing&&field.value.trim()){field.blur();seek(scene.doneAt);animateTo(scene.duration);}};
-  $('send').onclick=()=>{
-    if(embedded){parent.postMessage('play-scene',location.origin);return;}
-    reset();
-  };
-  function back(){
-    if(!$('veil').hidden){$('cancel').click();return;}
-    if(time===scene.duration&&sceneKey==='reply'){animateTo(scene.editAt);return;}
-    if(!editing)return;
-    if(!field.value.trim()){reset();return;}
-    field.blur();reverseTarget=time;seek(4220);$('veil').hidden=false;$('cancel').focus();
-  }
-  $('close').onclick=back;
-  $('confirm').onclick=reset;
-  $('cancel').onclick=()=>{$('veil').hidden=true;seek(reverseTarget);field.focus();};
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!embedded){e.preventDefault();back();}
-    if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&editing)$('done').click();
-  });
-  window.postcardStage={seek};
-  reset();
-  if(!embedded && params.get('play')==='1')trigger(sceneKey);
+  returnToLetter(true);
 })();

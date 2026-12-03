@@ -1,15 +1,30 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="handoff.css"></head>
-<body>
-<header class="mast"><div class="wordmark">crossin</div><i></i><h1>明信片动效交付</h1></header>
-<main class="workspace">
-<nav class="catalog" aria-label="动效目录"><h2>动效目录</h2><div id="scenes"></div></nav>
-<section class="preview" aria-labelledby="sceneTitle">
-<div class="preview-head"><div><h2 id="sceneTitle">回信流程</h2><p id="trigger"></p></div><a id="prototype" href="prototype.html?flow=reply" target="_blank" rel="noopener">打开交互原型 <span aria-hidden="true">↗</span></a></div>
-<div class="canvas"><div class="phone"><iframe id="stage" title="明信片动效预览"></iframe></div></div>
-<div class="transport"><div class="play-row"><button class="primary" id="play" disabled>▶ 播放</button><button id="replay" disabled>重播</button><label class="speed"><span>速度</span><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label></div></div>
-</section>
-<aside aria-label="研发参数"><div class="spec-head"><h2>研发参数</h2><button id="copy">复制 JSON</button></div><p id="summary"></p>
-<dl class="facts"><div><dt>总时长</dt><dd id="duration"></dd></div><div><dt>设计画板</dt><dd>430 × 932 pt</dd></div><div><dt>位移曲线</dt><dd>(0.22, 0.72, 0.20, 1)</dd></div></dl>
-<div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="timeline"></div></aside>
-</main><script src="motion-spec.js"></script><script src="handoff.js"></script></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片交互</title><link rel="stylesheet" href="style.css?v=manual2"></head>
+<body><div id="viewport">
+<main id="device" aria-label="明信片交互原型">
+<div id="surround"></div>
+<article id="card" aria-label="Molly 的明信片">
+<div id="paper"></div><div id="photo" role="img" aria-label="自由女神像"></div>
+<div id="quote" role="img" aria-label="New York is absolutely amazing! The city feels alive every second.">
+  <i class="ink first"></i><i class="ink second"></i><i class="ink third"></i>
+  <span class="remaining"><i class="ink rest"></i></span><i class="ending"></i>
+</div>
+<img id="sender" src="assets/sender-note.webp" alt=""><img id="location" src="assets/reply-location.webp" alt="From New York, USA">
+<img id="postal" src="assets/postal.png" alt=""><img id="circle" src="assets/circle.png" alt="纽约圆形邮戳">
+<img id="finished-quote" src="assets/original-quote.webp" alt=""><img id="reply-postage" src="assets/reply-postage.webp" alt="">
+<img id="empty" src="assets/reply-empty.webp" alt="">
+<img id="received-print" src="assets/received-print.webp" alt=""><textarea id="message" aria-label="回信正文" inputmode="text" spellcheck="false"></textarea>
+</article>
+<div id="actions" aria-label="明信片操作">
+<div id="new-card" aria-label="New Postcard"><i class="skin"></i><i class="final-skin"></i><img src="assets/new-label.webp" alt="New Postcard"></div>
+<button id="reply" aria-label="Reply"><i class="skin"></i><i class="final-skin"></i><img src="assets/reply-label.webp" alt=""></button>
+<button id="stamp" aria-label="盖邮戳"></button>
+<div id="initial-actions"></div><div id="settled-actions"></div></div>
+<img id="status-ink" src="assets/status-ink.webp" alt=""><img id="edit-head" class="head" src="assets/edit-top.webp" alt=""><img id="done-head" class="head" src="assets/done-top.webp" alt=""><img id="preview-head" class="head" src="assets/preview-top.webp" alt="">
+<div id="enabled-done"></div>
+<button id="close" class="hot" aria-label="返回"></button><button id="done" class="hot" aria-label="Done"></button>
+<div id="fonts" aria-label="回信字体"><button aria-label="Handwriter"></button><button aria-label="Typewriter"></button><button aria-label="System"></button></div>
+<div id="keyboard" aria-label="键盘"></div><div id="send-area"><button id="send" class="hot" aria-label="Send Postcard"></button></div>
+<img id="handle" src="assets/home-handle.webp" alt="">
+<div id="veil" hidden><div class="dialog" role="alertdialog" aria-label="放弃这次回信？"><button id="cancel" aria-label="Cancel"></button><button id="confirm" aria-label="Confirm"></button></div></div>
+</main></div><div id="tools"><button id="reset" type="button"><span aria-hidden="true">↺</span> 重置</button></div><script src="motion-spec.js?v=manual2"></script><script src="stage.js?v=manual2"></script></body></html>
