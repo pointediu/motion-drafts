@@ -142,3 +142,14 @@ html,body{background:#f3f3ef;color:var(--ink)}
 .sequence-notes dt,.sequence-notes dd{display:inline;font-size:12px;line-height:1.65}
 .sequence-notes dt{font-weight:650;margin-right:.5em}
 .sequence-notes dd{margin:0;font-variant-numeric:tabular-nums}
+
+.curve-picker{min-width:0;border:0;margin:5px 0 2px;padding:0;container:curves / inline-size}
+.curve-picker legend{font-size:13px;color:#323a32;padding:0;margin:0 0 5px}
+.curve-picker>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.curve-picker button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:4px 1px;border:1px solid #d0d9cc;border-radius:6px;background:#fff;color:#4e5d50;font-size:13px}
+.curve-picker button[aria-pressed=true]{border-color:#6b876e;background:#dce8dc;color:#243d2c;font-weight:650}
+.curve-picker svg{width:26px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+@container curves (max-width:218px){
+  .curve-picker>div{grid-template-columns:1fr}
+  .curve-picker button{flex-direction:row;justify-content:flex-start;gap:8px;min-height:36px;padding:4px 10px}
+}

@@ -1,6 +1,12 @@
 (() => {
   const ease='cubic-bezier(.22,.72,.2,1)';
-  const sharedEase='cubic-bezier(.28,.06,.30,1)';
+  const defaultTravelCurve='strong-ease-in-out';
+  const travelMs=700;
+  const travelCurves={
+    'ease-in-out':{label:'缓入缓出',points:[0.42,0,0.58,1]},
+    'strong-ease-in-out':{label:'强缓入缓出',points:[0.72,0,0.28,1]},
+    original:{label:'原曲线',points:[0.28,0.06,0.30,1]}
+  };
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
   const fade=(selector,start,duration,from,to)=>track(selector,start,duration,{opacity:from},{opacity:to},'linear');
@@ -11,8 +17,8 @@
   const group=(key,title,parts)=>({key,title,parts});
   const cue=(name,start,end,detail)=>({name,start,end,detail});
   const secs=ms=>(ms/1000).toFixed(2)+' 秒';
-  const blendPart=part('crossfade','长短文字交叠',300);
-  const blendFraction=5/12; // 300 ms of the approved 720 ms excerpt movement
+  const blendFraction=5/12;
+  const blendPart=part('crossfade','长短文字交叠',Math.round(travelMs*blendFraction/10)*10);
   const sendFraction=.47;
   function fitDuration(value,{initial,min,max}){
     return Number.isFinite(value)?Math.max(min,Math.min(max,Math.round(value/10)*10)):initial;
@@ -24,12 +30,12 @@
   ]);
   const scenes={};
   for(const key of ['reply','magic']){
-    const hand=key==='reply', travel=hand?740:720;
+    const hand=key==='reply';
     scenes[key]={name:hand?'手写显现':'神奇移动',travelKeys:hand?['photo','circle']:['photo','circle','text'],groups:[group('reply','点击 Reply',[
       part('keyboard','键盘唤起与卡片上移',300,1500),
-      part('photo','照片缩小与移动',travel,2500),part('circle','圆戳平移',travel,2500),
+      part('photo','照片缩小与移动',travelMs,2500),part('circle','圆戳平移',travelMs,2500),
       ...(hand?[part('ink','手写笔迹显现',260),part('letter','原信文字淡出',280)]:
-        [part('text','摘录缩小与移动',720,2500),blendPart]),
+        [part('text','摘录缩小与移动',travelMs,2500),blendPart]),
       part('footer','邮票与底部按钮淡出',400),part('hold','上移前停留',150,1000,0)
     ]),done]};
   }
@@ -54,7 +60,8 @@
     ]}]};
   }
 
-  function replyFlow(key,p){
+  function replyFlow(key,p,curve){
+    const sharedEase='cubic-bezier('+curve.points.join(', ')+')';
     const hand=key==='reply';
     const arrival=Math.max(p.photo,p.circle);
     const inkAt=hand?Math.max(arrival,p.letter):0;
@@ -140,6 +147,7 @@
     const rules={};
     const keys=scenes[scene].travelKeys;
     if(keys){
+      rules.travelCurve=Object.hasOwn(travelCurves,preferences?.travelCurve)?preferences.travelCurve:defaultTravelCurve;
       // Older drafts may already use different travel times. Keep those independently editable.
       rules.travelLinked=typeof preferences?.travelLinked==='boolean'?preferences.travelLinked:keys.every(k=>timings[k]===timings.photo);
       if(rules.travelLinked)for(const key of keys)timings[key]=timings.photo;
@@ -149,16 +157,27 @@
       rules.blendFollowsText=typeof preferences?.blendFollowsText==='boolean'?preferences.blendFollowsText:timings.crossfade===proportional;
       if(rules.blendFollowsText)timings.crossfade=proportional;
     }
-    const flow=scene==='stamp'?stampFlow(timings):replyFlow(scene,timings);
+    const flow=scene==='stamp'?stampFlow(timings):replyFlow(scene,timings,travelCurves[rules.travelCurve]);
     flows[scene]={...flow,timings,rules};
     return flows[scene];
   }
   const storageKey='crossin.motion.durations.v1';
   let saved;
   try{saved=JSON.parse(localStorage.getItem(storageKey));}catch{}
-  for(const key of Object.keys(scenes))configure(key,saved?.[key],saved?.[key]?.rules);
+  // The previous public workbench saved a full snapshot even for untouched scenes.
+  // Let its stock linked movement pick up this release's defaults; keep custom timings.
+  for(const [scene,spec] of Object.entries(scenes)){
+    const prior=saved?.[scene];
+    const legacyMs=scene==='reply'?740:720;
+    if(prior && spec.travelKeys && !prior.rules?.travelCurve && prior.rules?.travelLinked!==false
+        && spec.travelKeys.every(k=>prior[k]===legacyMs)){
+      for(const k of spec.travelKeys)delete prior[k];
+      if(scene==='magic' && prior.crossfade===300 && prior.rules?.blendFollowsText!==false)delete prior.crossfade;
+    }
+    configure(scene,prior,prior?.rules);
+  }
   function save(){
     try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(flows).map(([k,v])=>[k,{...v.timings,rules:v.rules}]))));}catch{}
   }
-  window.postcardMotion={scenes,flows,configure,save,blendFraction};
+  window.postcardMotion={scenes,flows,configure,save,blendFraction,travelCurves,defaultTravelCurve};
 })();

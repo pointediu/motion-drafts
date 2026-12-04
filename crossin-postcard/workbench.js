@@ -46,11 +46,12 @@
     const flow=flows[active], spec=scenes[active], p=flow.timings;
     for(const button of buttons)button.querySelector('small').textContent=duration(flows[button.dataset.scene]);
     $('duration').textContent=duration(flow);
-    $('restore-speed').disabled=Object.values(flow.rules).every(Boolean)&&spec.groups.every(g=>g.parts.every(item=>p[item.key]===item.initial));
     const isReply=active!=='stamp';
+    const defaultRules=!isReply||(flow.rules.travelLinked && flow.rules.blendFollowsText!==false && flow.rules.travelCurve===motion.defaultTravelCurve);
+    $('restore-speed').disabled=defaultRules&&spec.groups.every(g=>g.parts.every(item=>p[item.key]===item.initial));
     $('keyboard-fact').hidden=$('text-ease').hidden=!isReply;
-    $('shape-ease-label').textContent=isReply?'照片与圆戳曲线':'按钮曲线';
-    $('shape-ease').textContent=isReply?'(0.28, 0.06, 0.30, 1)':'(0.22, 0.72, 0.20, 1)';
+    $('shape-ease-label').textContent=isReply?'移动曲线':'按钮曲线';
+    $('shape-ease').textContent=isReply?'('+motion.travelCurves[flow.rules.travelCurve].points.join(', ')+')':'(0.22, 0.72, 0.20, 1)';
     if(isReply){
       $('keyboard-value').textContent=p.keyboard+' ms · 预览值';
       $('text-label').textContent=active==='reply'?'手写摘录':'文字移动';
@@ -65,6 +66,9 @@
     for(const input of panel.querySelectorAll('[data-rule]'))input.checked=flow.rules[input.dataset.rule];
     const travel=panel.querySelector('.travel-controls');
     if(travel){
+      for(const button of travel.querySelectorAll('[data-curve]')){
+        button.setAttribute('aria-pressed',String(button.dataset.curve===flow.rules.travelCurve));
+      }
       const linked=flow.rules.travelLinked;
       const keys=scenes[active].travelKeys;
       const members=keys.includes('text')?'照片、圆戳和摘录':'照片和圆戳';
@@ -153,6 +157,28 @@
     };
     label.append(input,text);box.append(label,hint,...rows);return box;
   }
+  function curvePicker(){
+    const field=document.createElement('fieldset');field.className='curve-picker';
+    const legend=document.createElement('legend');legend.textContent='移动曲线';field.append(legend);
+    const options=document.createElement('div');field.append(options);
+    for(const [key,curve] of Object.entries(motion.travelCurves)){
+      const button=document.createElement('button');button.type='button';button.dataset.curve=key;
+      const ns='http://www.w3.org/2000/svg';
+      const graph=document.createElementNS(ns,'svg');graph.setAttribute('viewBox','-2 -2 44 24');graph.setAttribute('aria-hidden','true');
+      const path=document.createElementNS(ns,'path');
+      const [x1,y1,x2,y2]=curve.points;
+      path.setAttribute('d','M0 20 C'+[40*x1,20*(1-y1),40*x2,20*(1-y2),40,0].join(' '));graph.append(path);
+      button.append(graph,curve.label);
+      button.onclick=()=>{
+        const flow=flows[active];
+        if(flow.rules.travelCurve===key)return;
+        motion.configure(active,flow.timings,{...flow.rules,travelCurve:key});
+        motion.save();refreshFacts();
+      };
+      options.append(button);
+    }
+    return field;
+  }
   function renderControls(){
     const groups=scenes[active].groups.map((g,index)=>{
       const details=document.createElement('details');details.className='speed-group';details.open=index===0;
@@ -160,7 +186,8 @@
       if(g.key==='reply'){
         const parts=Object.fromEntries(g.parts.map(p=>[p.key,p]));
         const keys=scenes[active].travelKeys;
-        details.append(ruleBox('travel-controls','travelLinked','移动时长联动',keys.map(k=>controlRow(parts[k]))));
+        const travel=ruleBox('travel-controls','travelLinked','移动时长联动',keys.map(k=>controlRow(parts[k])));
+        travel.append(curvePicker());details.append(travel);
         if(parts.crossfade){
           details.append(ruleBox('blend-controls','blendFollowsText','文字交叠跟随摘录时长',[controlRow(parts.crossfade)]));
         }else details.append(controlRow(parts.letter),controlRow(parts.ink));
