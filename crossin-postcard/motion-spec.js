@@ -1,6 +1,6 @@
 (() => {
   const ease='cubic-bezier(.22,.72,.2,1)';
-  const travelMs=700;
+  const travelMs=550;
   const inkEase='linear';
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
@@ -59,6 +59,8 @@
 
   function inkTracks(format,p){
     const {letter,excerpt}=format;
+    // Preserve the ink fades' relative timing from the original 700 ms move.
+    const inkTime=ms=>Math.round(ms*p.text/700);
     const endScale=excerpt.size/20;
     const scale=k=>({transform:'scale('+k+')'});
     const anchor=layout=>moveAndScale(layout.x+layout.anchor[0],layout.y+layout.anchor[1],1);
@@ -71,9 +73,9 @@
       track('#ink-scale',0,p.inkSettled,scale(1),scale(endScale),inkEase),
       track('#ink-box',0,p.inkSettled,box(letter),box(excerpt),inkEase),
       track('#quote-marks',0,p.inkSettled,scale(1/endScale),scale(1),inkEase),
-      fade('#letter-tail',0,232,1,0),fade('#excerpt-tail',58,232,0,1),
+      fade('#letter-tail',0,inkTime(232),1,0),fade('#excerpt-tail',inkTime(58),inkTime(232),0,1),
       fade('#letter-lead',0,p.inkSettled,1,0),fade('#excerpt-lead',0,p.inkSettled,0,1),
-      fade('#quote-open',438,165,0,1),fade('#quote-close',506,165,0,1)
+      fade('#quote-open',inkTime(438),inkTime(165),0,1),fade('#quote-close',inkTime(506),inkTime(165),0,1)
     ];
   }
 
@@ -138,7 +140,7 @@
   for(const [formatKey,format] of Object.entries(formats)){
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
-    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,inkSettled:560,
+    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,inkSettled:Math.round(travelMs*.8),
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
