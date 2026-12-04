@@ -6,7 +6,6 @@
     const scene=scenes[key],format=formats[scene.format];
     const {photo,letter,excerpt,open,close,postalY}=format;
     phone.dataset.format=scene.format;
-    phone.dataset.effect=scene.effect;
     const pos=(el,x,y)=>Object.assign(el.style,{left:x+'px',top:y+'px'});
     const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
     $('photo').hidden=!photo;
@@ -16,7 +15,7 @@
     pos($('postal'),textOnly?316:278,postalY);
     $('circle').hidden=textOnly;
     pos($('circle'),299.611,postalY+21);
-    $('moving-copy').style.transform='translate('+letter.x+'px,'+letter.y+'px)';
+    $('moving-copy').style.translate=letter.x+'px '+letter.y+'px';
     box($('quote'),letter.w,letter.h);
     pos($('excerpt'),excerpt.x,excerpt.y);box($('excerpt'),excerpt.w,excerpt.h);
     pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
@@ -24,7 +23,6 @@
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
     phone.style.setProperty('--excerpt-w',excerpt.w+'px');
     phone.style.setProperty('--excerpt-h',excerpt.h+'px');
-    phone.style.setProperty('--line-height',excerpt.size+'px');
     $('morph-excerpt').style.transform='scale('+(20/excerpt.size)+')';
   }
   applyFormat('magic');

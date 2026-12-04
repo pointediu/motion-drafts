@@ -8,7 +8,6 @@
     const scene=scenes[key];
     if(key==='stamp')return '邮戳按钮收起后，Send a card 和 Reply 同时展宽。';
     const visual=scene.format==='text'?'信纸中央':'照片右下方';
-    if(scene.effect==='reply')return (scene.format==='text'?'原信淡出后':'照片落定后')+'，摘录在'+visual+'快速写出。';
     return '原信缩小并逐渐转灰，连续移动到'+visual+'的摘录位置。';
   }
   function duration(flow){
@@ -16,41 +15,15 @@
   }
   function urlScene(){
     const query=new URL(location.href).searchParams;
-    const flow=query.get('flow')||(query.get('tab')==='drafts'?'reply':'magic');
-    if(flow==='stamp')return 'stamp';
-    const prefix={'2x3':'portrait-','4x3':'',text:'text-'}[query.get('format')]||'';
-    const key=prefix+flow;
-    return Object.hasOwn(scenes,key)?key:'magic';
+    if(query.get('flow')==='stamp')return 'stamp';
+    switch(query.get('format')){
+      case '2x3': return 'portrait-magic';
+      case 'text': return 'text-magic';
+      default: return 'magic';
+    }
   }
   let active='',copyTimer;
   const buttons=[...document.querySelectorAll('.scene')];
-  const tabs=[...document.querySelectorAll('.catalog-tabs [role=tab]')];
-  let lastReply=urlScene()==='stamp'?'magic':urlScene();
-  function updateCatalog(key){
-    if(key!=='stamp')lastReply=key;
-    const current=scenes[lastReply].effect==='reply'?'panel-drafts':'panel-magic';
-    for(const tab of tabs){
-      const panel=$(tab.getAttribute('aria-controls')), selected=panel.id===current;
-      tab.setAttribute('aria-selected',String(selected));
-      tab.tabIndex=selected?0:-1;
-      panel.hidden=!selected;
-    }
-  }
-  function switchTab(tab){
-    const effect=tab.id==='tab-drafts'?'reply':'magic';
-    const {format}=scenes[lastReply];
-    const key=Object.keys(scenes).find(k=>scenes[k].format===format && scenes[k].effect===effect);
-    if(key!==active)openScene(key);
-  }
-  for(const tab of tabs){
-    tab.onclick=()=>switchTab(tab);
-    tab.onkeydown=e=>{
-      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-      e.preventDefault();
-      const target=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs.find(item=>item!==tab);
-      target.focus();switchTab(target);
-    };
-  }
   function clearCue(){
     document.querySelector('#phases [aria-pressed=true]')?.setAttribute('aria-pressed','false');
   }
@@ -76,7 +49,7 @@
     return box;
   }
   function refreshFacts(){
-    const flow=flows[active], spec=scenes[active], p=flow.timings;
+    const flow=flows[active], p=flow.timings;
     $('duration').textContent=duration(flow);
     const isReply=active!=='stamp';
     $('keyboard-fact').hidden=$('text-ease').hidden=!isReply;
@@ -88,8 +61,7 @@
     $('shape-ease').textContent=isReply?'缓入缓出 · (0.42, 0, 0.58, 1)':'(0.22, 0.72, 0.20, 1)';
     if(isReply){
       $('keyboard-value').textContent=seconds(p.keyboard)+' s';
-      $('text-label').textContent=spec.effect==='reply'?'手写显现':'摘录移动';
-      $('text-value').textContent=seconds(p.ink??p.text)+' s';
+      $('text-value').textContent=motion.inkEase.replace('cubic-bezier','');
     }
     $('phases').replaceChildren(...flow.groups.map(group=>makeGroup(active,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
@@ -98,7 +70,6 @@
     clearCue();
     if(key===active)return;
     active=key;
-    updateCatalog(key);
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=summary(key);
     refreshFacts();
@@ -132,7 +103,7 @@
     });
     const layout=spec.format?motion.formats[spec.format]:undefined;
     const json=JSON.stringify({name:spec.name,canvas:{width:430,height:932,unit:'pt'},timeUnit:'ms',
-      layout,timings:timeline.timings,travelEasing:layout&&(layout.photo||spec.effect==='magic')?motion.sharedEase:undefined,groups},null,2);
+      layout,timings:timeline.timings,travelEasing:layout?motion.sharedEase:undefined,inkEasing:layout?motion.inkEase:undefined,groups},null,2);
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(json);
       else{
@@ -147,5 +118,6 @@
     }
     clearTimeout(copyTimer);copyTimer=setTimeout(()=>$('copy-params').textContent='复制 JSON',1500);
   };
-  openScene(urlScene(),false);
+  const initialQuery=new URLSearchParams(location.search);
+  openScene(urlScene(),initialQuery.has('tab')||initialQuery.get('flow')==='reply');
 })();

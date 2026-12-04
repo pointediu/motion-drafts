@@ -1,23 +1,14 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=catalog20"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=motion21"></head>
 <body>
 <div class="workbench">
   <nav class="catalog" aria-label="动效目录">
     <h2>动效目录</h2>
-    <div class="catalog-tabs" role="tablist" aria-label="回信方案">
-      <button id="tab-magic" type="button" role="tab" aria-controls="panel-magic" aria-selected="true">神奇移动</button>
-      <button id="tab-drafts" type="button" role="tab" aria-controls="panel-drafts" aria-selected="false" tabindex="-1">草稿箱</button>
-    </div>
-    <section id="panel-magic" class="choices" role="tabpanel" aria-labelledby="tab-magic">
+    <section class="choices" aria-labelledby="magic-title">
+      <h3 id="magic-title">神奇移动</h3>
       <button type="button" class="scene" data-scene="portrait-magic" aria-label="2:3 竖图 · 神奇移动" aria-pressed="false">2:3 竖图</button>
       <button type="button" class="scene" data-scene="magic" aria-label="4:3 横图 · 神奇移动" aria-pressed="true">4:3 横图</button>
       <button type="button" class="scene" data-scene="text-magic" aria-label="纯文字 · 神奇移动" aria-pressed="false">纯文字</button>
-    </section>
-    <section id="panel-drafts" class="choices" role="tabpanel" aria-labelledby="tab-drafts" hidden>
-      <h3>手写显现</h3>
-      <button type="button" class="scene" data-scene="portrait-reply" aria-label="2:3 竖图 · 手写显现" aria-pressed="false">2:3 竖图</button>
-      <button type="button" class="scene" data-scene="reply" aria-label="4:3 横图 · 手写显现" aria-pressed="false">4:3 横图</button>
-      <button type="button" class="scene" data-scene="text-reply" aria-label="纯文字 · 手写显现" aria-pressed="false">纯文字</button>
     </section>
     <div class="standalone"><button type="button" class="scene stamp-scene" data-scene="stamp" aria-pressed="false">邮戳按钮收起</button></div>
   </nav>
@@ -34,7 +25,6 @@
   <div id="quote" role="img" aria-label="Molly 的原信"></div><div id="morph-excerpt" aria-hidden="true"></div>
 </div>
 <div id="excerpt" aria-hidden="true">
-  <div id="hand-ink"><i></i><i></i><i></i></div>
   <img id="quote-open" src="assets/quote-open.svg" alt=""><img id="quote-close" src="assets/quote-close.svg" alt="">
 </div>
 <img id="location" src="assets/reply-location.webp" alt="From New York, USA">
@@ -75,8 +65,8 @@
       <div><dt>设计画板</dt><dd>430 × 932 pt</dd></div>
       <div><dt id="shape-ease-label">照片与圆戳曲线</dt><dd id="shape-ease"></dd></div>
       <div id="keyboard-fact"><dt>键盘唤起</dt><dd id="keyboard-value">300 ms · 预览值</dd></div>
-      <div id="text-ease"><dt id="text-label"></dt><dd id="text-value"></dd></div>
+      <div id="text-ease"><dt>文字缩放与转灰曲线</dt><dd id="text-value"></dd></div>
     </dl>
     <div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="phases"></div>
   </aside>
-</div><script src="motion-spec.js?v=catalog20"></script><script src="stage.js?v=catalog20"></script><script src="workbench.js?v=catalog20"></script></body></html>
+</div><script src="motion-spec.js?v=motion21"></script><script src="stage.js?v=motion21"></script><script src="workbench.js?v=motion21"></script></body></html>

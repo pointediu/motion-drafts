@@ -2,6 +2,7 @@
   const ease='cubic-bezier(.22,.72,.2,1)';
   const travelMs=700;
   const sharedEase='cubic-bezier(0.42, 0, 0.58, 1)';
+  const inkEase='cubic-bezier(0.36, 0, 0.20, 1)';
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
   const fade=(selector,start,duration,from,to)=>track(selector,start,duration,{opacity:from},{opacity:to},'linear');
@@ -42,12 +43,10 @@
     ]}]};
   }
 
-  function replyFlow(format,hand,p){
+  function replyFlow(format,p){
     const {photo,letter,excerpt}=format;
     const arrival=photo?travelMs:p.footer;
-    const inkAt=hand?Math.max(arrival,p.letter):0;
-    const textEnd=hand?inkAt+p.ink:travelMs;
-    const settledAt=Math.max(arrival,textEnd,p.footer);
+    const settledAt=Math.max(arrival,p.text,p.footer);
     const keyboardAt=settledAt+p.hold, editAt=keyboardAt+p.keyboard;
     const centerEnd=Math.max(p.center,p.dismiss);
     const turnAt=centerEnd+p.postage+p.postageHold;
@@ -64,25 +63,17 @@
         moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
       cues.push(cue('照片落定',0,travelMs,'保持画幅和裁切，等比缩小到摘录左侧。'));
     }
-    if(hand){
-      tracks.push(track('#quote',0,p.letter,{opacity:1},{opacity:0},'ease-in-out'),
-        fade('#quote-open',inkAt,65,0,1));
-      for(const [i,start,end] of [[1,0,195],[2,25,235],[3,50,260]]){
-        tracks.push(track('#hand-ink i:nth-child('+i+')',inkAt+start,end-start,
-          {maskPosition:'100% 0%'},{maskPosition:'0% 0%'},'linear'));
-      }
-      tracks.push(fade('#quote-close',textEnd-65,65,0,1));
-      cues.unshift(cue('原信淡出',0,p.letter,'原信正文整段渐隐。'));
-      cues.push(cue('手写显现',inkAt,textEnd,'摘录在最终位置快速写出，收引号随后出现。'));
-    }else{
-      tracks.push(track('#moving-copy',0,travelMs,{...moveAndScale(letter.x,letter.y,1),color:'#133667'},
-        {...moveAndScale(excerpt.x,excerpt.y,excerpt.size/20),color:'#a6a6a6'},sharedEase),
-        track('#quote',0,p.crossfade,{opacity:1},{opacity:0},'ease-in-out'),
-        track('#morph-excerpt',0,p.crossfade,{opacity:0},{opacity:1},'ease-in-out'),
-        fade('#quote-open',440,160,0,1),fade('#quote-close',510,160,0,1));
-      cues.push(cue('长短文字交叠',0,p.crossfade,'原文与摘录柔和交叠，移动从第一帧开始。'),
-        cue('摘录落定',0,travelMs,'摘录边移动、边缩小，并逐渐变灰。'));
-    }
+    tracks.push(
+      track('#moving-copy',0,p.text,{translate:letter.x+'px '+letter.y+'px'},
+        {translate:excerpt.x+'px '+excerpt.y+'px'},sharedEase),
+      track('#moving-copy',0,p.text,{scale:'1',color:'#133667'},
+        {scale:String(excerpt.size/20),color:'#a6a6a6'},inkEase),
+      track('#quote',0,p.crossfade,{opacity:1},{opacity:0},sharedEase),
+      track('#morph-excerpt',0,p.crossfade,{opacity:0},{opacity:1},sharedEase),
+      fade('#quote-open',440,160,0,1),fade('#quote-close',510,160,0,1)
+    );
+    cues.push(cue('长短文字交叠',0,p.crossfade,'原信和摘录在移动中交叉淡化。'),
+      cue('摘录落定',0,p.text,'文字轻轻起步，中段收小并转灰，接近落点时减速。'));
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
       track('#card',keyboardAt,p.keyboard,card(16,149),card(16,-15),keyboardEase),
@@ -103,7 +94,6 @@
     return {tracks,editAt,centerEnd,settledAt,keyboardAt,endAt:editAt+doneEnd,groups:[
       {trigger:'点击 Reply',offset:0,cues,notes:[
         ['同步淡出','原信邮票和底部按钮同时开始、同时消失，共用 '+secs(p.footer)+'。'],
-        ...(hand?[['开始手写','原信淡出后，在摘录位置写出文字。本次从 '+secs(inkAt)+' 开始。']]:[]),
         ['再升键盘','图文落定后停留 '+secs(p.hold)+'。键盘、字体栏和卡片在 '+secs(keyboardAt)+' 同时开始上移，用时 '+secs(p.keyboard)+'。']
       ]},
       {trigger:'点击 Done',offset:editAt,notes:[
@@ -119,18 +109,14 @@
     ]};
   }
   for(const [formatKey,format] of Object.entries(formats)){
-    for(const effect of ['reply','magic']){
-      const hand=effect==='reply';
-      const key=formatKey==='landscape'?effect:formatKey+'-'+effect;
-      const name=format.label+' · '+(hand?'手写显现':'神奇移动');
-      scenes[key]={name,format:formatKey,effect};
-      const timings={...doneTimes,keyboard:300,footer:400,hold:150,
-        ...(format.photo?{photo:travelMs}:{}),...(hand?{letter:280,ink:260}:{text:travelMs,crossfade:290})};
-      flows[key]={...replyFlow(format,hand,timings),timings};
-    }
+    const key=formatKey==='landscape'?'magic':formatKey+'-magic';
+    scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
+    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:420,
+      ...(format.photo?{photo:travelMs}:{})};
+    flows[key]={...replyFlow(format,timings),timings};
   }
   scenes.stamp={name:'邮戳按钮收起'};
   const stampTimes={press:110,hide:190,expand:420};
   flows.stamp={...stampFlow(stampTimes),timings:stampTimes};
-  window.postcardMotion={scenes,flows,formats,sharedEase};
+  window.postcardMotion={scenes,flows,formats,sharedEase,inkEase};
 })();
