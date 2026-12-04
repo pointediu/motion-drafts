@@ -1,9 +1,10 @@
 (() => {
   const $ = id => document.getElementById(id);
   const phone=$('device'), viewport=$('viewport'), field=$('message');
-  const {variants,stamp,stampEnd}=window.postcardMotion;
+  const {flows}=window.postcardMotion;
   let replyVariant='reply';
-  let {editAt,endAt}=variants.reply;
+  let replyFlow=flows.reply, stampFlow=flows.stamp;
+  let {editAt,endAt}=replyFlow;
   phone.dataset.replyVariant=replyVariant;
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let view='letter', stamped=false, frame=0, replyTime=0;
@@ -51,22 +52,24 @@
       }
     };
   }
-  const buttonTimeline=createTimeline(stamp);
-  let replyTimeline=createTimeline(variants.reply.tracks);
+  let buttonTimeline=createTimeline(stampFlow.tracks);
+  let replyTimeline=createTimeline(replyFlow.tracks);
   function setReplyVariant(key){
-    if(!Object.hasOwn(variants,key) || key===replyVariant)return;
+    if(key==='stamp' || !flows[key] || flows[key]===replyFlow)return;
     replyTimeline.dispose();
     replyVariant=key;
     phone.dataset.replyVariant=key;
-    ({editAt,endAt}=variants[key]);
-    replyTimeline=createTimeline(variants[key].tracks);
+    replyFlow=flows[key];
+    ({editAt,endAt}=replyFlow);
+    replyTime=view==='preview'?endAt:view==='editing'?editAt:0;
+    replyTimeline=createTimeline(replyFlow.tracks);
   }
   const outlines=[...$('actions').querySelectorAll('.button-outline')];
   for(const svg of outlines){
     svg.pauseAnimations();
     svg.setCurrentTime(0);
     const path=svg.querySelector('path');
-    const timing=stamp.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
+    const timing=stampFlow.tracks.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
     const morph=document.createElementNS(svg.namespaceURI,'animate');
     morph.setAttribute('attributeName','d');
     morph.setAttribute('values',path.getAttribute('d')+';'+path.dataset.expanded);
@@ -77,6 +80,18 @@
     morph.setAttribute('keySplines',timing.easing.slice('cubic-bezier('.length,-1).replaceAll(',',' '));
     morph.setAttribute('fill','freeze');
     path.append(morph);
+  }
+  function syncStamp(){
+    if(stampFlow===flows.stamp)return;
+    buttonTimeline.dispose();
+    stampFlow=flows.stamp;
+    buttonTimeline=createTimeline(stampFlow.tracks);
+    for(const svg of outlines){
+      const morph=svg.querySelector('animate');
+      const expand=stampFlow.tracks.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
+      morph.setAttribute('begin',expand.start+'ms');
+      morph.setAttribute('dur',expand.duration+'ms');
+    }
   }
   function renderStamp(time){
     buttonTimeline.seek(time);
@@ -134,10 +149,12 @@
   function returnToLetter(clearStamp){
     cancelAnimationFrame(frame);field.blur();field.value='';
     if(clearStamp)stamped=false;
+    setReplyVariant(replyVariant);syncStamp();
     layout='letters';uppercase=false;setFont(0);keys();
-    renderStamp(stamped?stampEnd:0);seekReply(0);setView('letter');
+    renderStamp(stamped?stampFlow.endAt:0);seekReply(0);setView('letter');
   }
   function openEditor(){
+    setReplyVariant(replyVariant);
     setView('opening');
     animate(seekReply,replyTime,editAt,()=>{
       setView('editing');
@@ -146,14 +163,19 @@
   }
   $('reply').onclick=openEditor;
   $('stamp').onclick=()=>{
+    syncStamp();
     setView('stamping');
-    animate(renderStamp,0,stampEnd,()=>{stamped=true;setView('letter');});
+    animate(renderStamp,0,stampFlow.endAt,()=>{stamped=true;setView('letter');});
   };
   $('done').onclick=()=>{
     if(view!=='editing' || !field.value.trim())return;
+    finishReply();
+  };
+  function finishReply(){
+    setReplyVariant(replyVariant);
     field.blur();setView('finishing');
     animate(seekReply,editAt,endAt,()=>setView('preview'));
-  };
+  }
   $('send').onclick=()=>returnToLetter(false);
   $('reset').onclick=()=>returnToLetter(true);
 
@@ -162,7 +184,7 @@
     if(view==='preview'){openEditor();return;}
     if(view!=='editing')return;
     if(!field.value.trim()){returnToLetter(false);return;}
-    field.blur();seekReply(editAt+820);setView('discard');$('cancel').focus();
+    setReplyVariant(replyVariant);field.blur();seekReply(editAt+replyFlow.centerEnd);setView('discard');$('cancel').focus();
   }
   function cancelDiscard(){
     seekReply(editAt);setView('editing');field.focus({preventScroll:true});
@@ -219,15 +241,16 @@
   function inspect(scene,time){
     cancelAnimationFrame(frame);
     field.blur();
+    syncStamp();
     if(scene==='stamp'){
       seekReply(0);
-      stamped=time===stampEnd;
+      stamped=time===stampFlow.endAt;
       renderStamp(time);
       setView(stamped || time===0?'letter':'inspection');
       return;
     }
     setReplyVariant(scene);
-    renderStamp(stamped?stampEnd:0);
+    renderStamp(stamped?stampFlow.endAt:0);
     seekReply(time);
     if(time===editAt)setView('editing');
     else if(time===endAt)setView('preview');
@@ -236,6 +259,22 @@
   }
   window.postcardStage={
     inspect,
+    preview(scene,trigger){
+      cancelAnimationFrame(frame);
+      field.blur();
+      syncStamp();
+      setReplyVariant(scene);
+      if(trigger==='done'){
+        seekReply(editAt);finishReply();return;
+      }
+      seekReply(0);
+      setView('letter');
+      if(scene==='stamp'){
+        stamped=false;renderStamp(0);$('stamp').click();
+      }else{
+        renderStamp(stamped?stampFlow.endAt:0);openEditor();
+      }
+    },
     get replyVariant(){return replyVariant;},
     reset(key){setReplyVariant(key);returnToLetter(true);}
   };
