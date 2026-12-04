@@ -14,15 +14,13 @@
     pos($('circle'),299.611,postalY+21);
     const excerptScale=excerpt.size/20;
     pos($('quote'),-letter.anchor[0],-letter.anchor[1]);
-    pos($('morph-excerpt'),-excerpt.anchor[0]/excerptScale,-excerpt.anchor[1]/excerptScale);
+    pos($('excerpt'),-excerpt.anchor[0]/excerptScale,-excerpt.anchor[1]/excerptScale);
     box($('quote'),letter.w,letter.h);
-    pos($('excerpt'),excerpt.x,excerpt.y);box($('excerpt'),excerpt.w,excerpt.h);
+    box($('excerpt'),excerpt.w,excerpt.h);
     pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
     pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
-    phone.style.setProperty('--excerpt-w',excerpt.w+'px');
-    phone.style.setProperty('--excerpt-h',excerpt.h+'px');
-    $('morph-excerpt').style.transform='scale('+(1/excerptScale)+')';
+    $('excerpt').style.transform='scale('+(1/excerptScale)+')';
   }
   applyFormat('magic');
   let replyVariant='magic';

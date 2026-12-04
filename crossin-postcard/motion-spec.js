@@ -12,11 +12,11 @@
   const secs=ms=>(ms/1000).toFixed(2)+' 秒';
   const sendFraction=.47;
   // All coordinates are in points, relative to the 398 × 562 postcard.
-  // Anchors are local points. In the wide text blocks they are alpha-weighted ink
-  // centers from the two Figma masks, so shortening the copy cannot pull it sideways.
+  // Anchors are local points. For each text block they are alpha-weighted ink
+  // centers from the source and excerpt masks, so shortening the copy cannot pull it sideways.
   const formats={
     landscape:{label:'4:3 横图', photo:{x:8,y:12,w:382,h:287,endY:59,endW:241},
-      letter:{x:8,y:311,w:262,h:207,anchor:[0,0]},excerpt:{x:263,y:199,w:123,h:41,size:14,anchor:[0,0]},
+      letter:{x:8,y:311,w:262,h:207,anchor:[119.154,106.095]},excerpt:{x:263,y:199,w:123,h:41,size:14,anchor:[56.752,22.149]},
       open:[255,194],close:[384,227],postalY:311},
     portrait:{label:'2:3 竖图', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
       letter:{x:8,y:364,w:382,h:154,anchor:[177.761,71.111]},
@@ -47,7 +47,8 @@
 
   function replyFlow(format,p){
     const {photo,letter,excerpt}=format;
-    const arrival=photo?travelMs:p.footer;
+    const arrival=photo?p.photo:p.footer;
+    const crossfadeAt=(p.text-p.crossfade)/2;
     const settledAt=Math.max(arrival,p.text,p.footer);
     const keyboardAt=settledAt+p.hold, editAt=keyboardAt+p.keyboard;
     const centerEnd=Math.max(p.center,p.dismiss);
@@ -61,20 +62,20 @@
     ];
     const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票、圆戳和底部按钮同步淡出。')];
     if(photo){
-      tracks.push(track('#photo',0,travelMs,moveAndScale(0,0,1),
+      tracks.push(track('#photo',0,p.photo,moveAndScale(0,0,1),
         moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
-      cues.push(cue('照片落定',0,travelMs,'保持画幅和裁切，等比缩小到摘录左侧。'));
     }
     tracks.push(
       track('#moving-copy',0,p.text,
         {...moveAndScale(letter.x+letter.anchor[0],letter.y+letter.anchor[1],1),color:'#133667'},
         {...moveAndScale(excerpt.x+excerpt.anchor[0],excerpt.y+excerpt.anchor[1],excerpt.size/20),color:'#a6a6a6'},sharedEase),
-      track('#quote',0,p.crossfade,{opacity:1},{opacity:0},sharedEase),
-      track('#morph-excerpt',0,p.crossfade,{opacity:0},{opacity:1},sharedEase),
-      fade('#quote-open',440,160,0,1),fade('#quote-close',510,160,0,1)
+      track('#quote',crossfadeAt,p.crossfade,{opacity:1},{opacity:0},sharedEase),
+      track('#excerpt',crossfadeAt,p.crossfade,{opacity:0},{opacity:1},sharedEase)
     );
-    cues.push(cue('长短文字交叠',0,p.crossfade,'原信和摘录在移动中交叉淡化。'),
-      cue('摘录落定',0,p.text,'文字轻轻起步，中段收小并转灰，接近落点时减速。'));
+    cues.push(
+      cue(photo?'图文同步落定':'摘录落定',0,p.text,photo?'照片和文字同步起步、加速和减速，等比缩小到各自的落点。':'原文向信纸中央移动，等比缩小并转灰。'),
+      cue('原文过渡为摘录',crossfadeAt,crossfadeAt+p.crossfade,'在移动最快的中段交叉淡化。引号随摘录一起移动。')
+    );
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
       track('#card',keyboardAt,p.keyboard,card(16,149),card(16,-15),keyboardEase),
@@ -95,6 +96,7 @@
     return {tracks,editAt,centerEnd,settledAt,keyboardAt,endAt:editAt+doneEnd,groups:[
       {trigger:'点击 Reply',offset:0,cues,notes:[
         ['同步淡出','原信邮票和底部按钮同时开始、同时消失，共用 '+secs(p.footer)+'。'],
+        ['摘录显现','交叉淡化以移动中点为中心，用时 '+secs(p.crossfade)+'。引号与摘录共用位移和缩放。'],
         ['再升键盘','图文落定后停留 '+secs(p.hold)+'。键盘、字体栏和卡片在 '+secs(keyboardAt)+' 同时开始上移，用时 '+secs(p.keyboard)+'。']
       ]},
       {trigger:'点击 Done',offset:editAt,notes:[
@@ -112,7 +114,7 @@
   for(const [formatKey,format] of Object.entries(formats)){
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
-    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:290,
+    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:300,
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
