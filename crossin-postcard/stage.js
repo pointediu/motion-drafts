@@ -1,7 +1,31 @@
 (() => {
   const $ = id => document.getElementById(id);
   const phone=$('device'), viewport=$('viewport'), field=$('message');
-  const {flows}=window.postcardMotion;
+  const {flows,formats,scenes}=window.postcardMotion;
+  const letterText='New York is absolutely amazing! The city feels alive every second—bright lights, rushing crowds';
+  $('full-letter').textContent=letterText.repeat(4);
+  function applyFormat(key){
+    const scene=scenes[key],format=formats[scene.format];
+    const {photo,letter,excerpt,open,close,postalY}=format;
+    phone.dataset.format=scene.format;
+    phone.dataset.effect=scene.effect;
+    const pos=(el,x,y)=>Object.assign(el.style,{left:x+'px',top:y+'px'});
+    const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
+    $('photo').hidden=!photo;
+    if(photo){pos($('photo'),photo.x,photo.y);box($('photo'),photo.w,photo.h);}
+    pos($('postal'),278,postalY);pos($('circle'),299.611,postalY+21);
+    $('moving-copy').style.transform='translate('+letter.x+'px,'+letter.y+'px)';
+    box($('quote'),letter.w,letter.h);
+    pos($('excerpt'),excerpt.x,excerpt.y);box($('excerpt'),excerpt.w,excerpt.h);
+    pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
+    pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
+    phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
+    phone.style.setProperty('--excerpt-w',excerpt.w+'px');
+    phone.style.setProperty('--excerpt-h',excerpt.h+'px');
+    phone.style.setProperty('--line-height',excerpt.size+'px');
+    $('morph-excerpt').style.transform='scale('+(20/excerpt.size)+')';
+  }
+  applyFormat('reply');
   let replyVariant='reply';
   let replyFlow=flows.reply, stampFlow=flows.stamp;
   let {editAt,endAt}=replyFlow;
@@ -59,6 +83,7 @@
     replyTimeline.dispose();
     replyVariant=key;
     phone.dataset.replyVariant=key;
+    applyFormat(key);
     replyFlow=flows[key];
     ({editAt,endAt}=replyFlow);
     replyTime=view==='preview'?endAt:view==='editing'?editAt:0;
@@ -80,18 +105,6 @@
     morph.setAttribute('keySplines',timing.easing.slice('cubic-bezier('.length,-1).replaceAll(',',' '));
     morph.setAttribute('fill','freeze');
     path.append(morph);
-  }
-  function syncStamp(){
-    if(stampFlow===flows.stamp)return;
-    buttonTimeline.dispose();
-    stampFlow=flows.stamp;
-    buttonTimeline=createTimeline(stampFlow.tracks);
-    for(const svg of outlines){
-      const morph=svg.querySelector('animate');
-      const expand=stampFlow.tracks.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
-      morph.setAttribute('begin',expand.start+'ms');
-      morph.setAttribute('dur',expand.duration+'ms');
-    }
   }
   function renderStamp(time){
     buttonTimeline.seek(time);
@@ -149,7 +162,7 @@
   function returnToLetter(clearStamp){
     cancelAnimationFrame(frame);field.blur();field.value='';
     if(clearStamp)stamped=false;
-    setReplyVariant(replyVariant);syncStamp();
+    setReplyVariant(replyVariant);
     layout='letters';uppercase=false;setFont(0);keys();
     renderStamp(stamped?stampFlow.endAt:0);seekReply(0);setView('letter');
   }
@@ -163,7 +176,6 @@
   }
   $('reply').onclick=openEditor;
   $('stamp').onclick=()=>{
-    syncStamp();
     setView('stamping');
     animate(renderStamp,0,stampFlow.endAt,()=>{stamped=true;setView('letter');});
   };
@@ -241,7 +253,6 @@
   function inspect(scene,time){
     cancelAnimationFrame(frame);
     field.blur();
-    syncStamp();
     if(scene==='stamp'){
       seekReply(0);
       stamped=time===stampFlow.endAt;
@@ -262,7 +273,6 @@
     preview(scene,trigger){
       cancelAnimationFrame(frame);
       field.blur();
-      syncStamp();
       setReplyVariant(scene);
       if(trigger==='done'){
         seekReply(editAt);finishReply();return;
