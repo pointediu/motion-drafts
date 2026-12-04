@@ -34,7 +34,9 @@
 
 #moving-copy{isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
 #quote,#excerpt,#morph-excerpt{position:absolute;left:0;top:0;transform-origin:0 0}
-#quote{background:currentColor;mask:var(--letter-image) center/100% 100% no-repeat}
+/* The lower lines lose ink first as the entire letter fades into its excerpt. */
+#quote{mask:linear-gradient(to bottom,#000 40%,transparent 85%) 0 0/100% 250% no-repeat}
+#quote::before{content:"";position:absolute;inset:0;background:currentColor;mask:var(--letter-image) center/100% 100% no-repeat}
 #device[data-format=landscape]{--letter-image:url(assets/letter-landscape.webp)}
 #device[data-format=portrait]{--letter-image:url(assets/letter-portrait.webp)}
 #device[data-format=text]{--letter-image:url(assets/letter-text-wide.webp)}

@@ -48,7 +48,6 @@
   function replyFlow(format,p){
     const {photo,letter,excerpt}=format;
     const arrival=photo?p.photo:p.footer;
-    const crossfadeAt=(p.text-p.crossfade)/2;
     const settledAt=Math.max(arrival,p.text,p.footer);
     const keyboardAt=settledAt+p.hold, editAt=keyboardAt+p.keyboard;
     const centerEnd=Math.max(p.center,p.dismiss);
@@ -69,12 +68,13 @@
       track('#moving-copy',0,p.text,
         {...moveAndScale(letter.x+letter.anchor[0],letter.y+letter.anchor[1],1),color:'#133667'},
         {...moveAndScale(excerpt.x+excerpt.anchor[0],excerpt.y+excerpt.anchor[1],excerpt.size/20),color:'#a6a6a6'},sharedEase),
-      track('#quote',crossfadeAt,p.crossfade,{opacity:1},{opacity:0},sharedEase),
-      track('#excerpt',crossfadeAt,p.crossfade,{opacity:0},{opacity:1},sharedEase)
+      track('#quote',0,p.crossfade,
+        {opacity:1,maskPosition:'0% 0%'},{opacity:0,maskPosition:'0% 100%'},sharedEase),
+      track('#excerpt',0,p.crossfade,{opacity:0},{opacity:1},sharedEase)
     );
     cues.push(
       cue(photo?'图文同步落定':'摘录落定',0,p.text,photo?'照片和文字同步起步、加速和减速，等比缩小到各自的落点。':'原文向信纸中央移动，等比缩小并转灰。'),
-      cue('原文过渡为摘录',crossfadeAt,crossfadeAt+p.crossfade,'在移动最快的中段交叉淡化。引号随摘录一起移动。')
+      cue('原文渐隐为摘录',0,p.crossfade,'从起步起，文字边缩小、边转灰，末尾逐渐淡去。摘录和引号一起落定。')
     );
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
@@ -96,7 +96,7 @@
     return {tracks,editAt,centerEnd,settledAt,keyboardAt,endAt:editAt+doneEnd,groups:[
       {trigger:'点击 Reply',offset:0,cues,notes:[
         ['同步淡出','原信邮票和底部按钮同时开始、同时消失，共用 '+secs(p.footer)+'。'],
-        ['摘录显现','交叉淡化以移动中点为中心，用时 '+secs(p.crossfade)+'。引号与摘录共用位移和缩放。'],
+        ['摘录显现','截短、转灰和缩放同步开始，共用 '+secs(p.text)+' 的缓入缓出。'],
         ['再升键盘','图文落定后停留 '+secs(p.hold)+'。键盘、字体栏和卡片在 '+secs(keyboardAt)+' 同时开始上移，用时 '+secs(p.keyboard)+'。']
       ]},
       {trigger:'点击 Done',offset:editAt,notes:[
@@ -114,7 +114,7 @@
   for(const [formatKey,format] of Object.entries(formats)){
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
-    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:300,
+    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:travelMs,
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
