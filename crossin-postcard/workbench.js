@@ -57,7 +57,7 @@
     $('travel-fact').hidden=!isReply;
     $('keyboard-fact').hidden=!isReply;
     $('shape-ease-label').textContent=isReply?'移动节奏':'按钮展宽曲线';
-    $('shape-ease').textContent=isReply?(p.photo?'文字匀速 / 照片缓入后匀速':'文字匀速'):'(0.22, 0.72, 0.20, 1)';
+    $('shape-ease').textContent=isReply?'普通缓入缓出':'(0.22, 0.72, 0.20, 1)';
     if(isReply){
       $('travel-value').textContent=seconds(p.text)+' s';
       $('keyboard-value').textContent=seconds(p.keyboard)+' s';
@@ -102,7 +102,7 @@
     });
     const layout=spec.format?motion.formats[spec.format]:undefined;
     const json=JSON.stringify({name:spec.name,canvas:{width:430,height:932,unit:'pt'},timeUnit:'ms',
-      layout,timings:timeline.timings,travelEasing:layout?{text:motion.inkEase,photo:layout.photo?motion.photoEasing:undefined}:undefined,inkEasing:layout?motion.inkEase:undefined,groups},null,2);
+      layout,timings:timeline.timings,travelEasing:layout?{text:motion.sharedEase,photo:layout.photo?motion.sharedEase:undefined}:undefined,inkEasing:layout?timeline.tracks.filter(t=>t.selector==='#ink-box').map(t=>t.easing):undefined,groups},null,2);
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(json);
       else{

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=figma33"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=linked550"></head>
 <body>
 <div class="workbench">
   <nav class="catalog" aria-label="动效目录">
@@ -34,23 +34,17 @@
 <div id="paper"></div><div id="photo" role="img" aria-label="自由女神像"></div>
 <div id="moving-copy">
   <div id="ink-box">
-    <div class="ink-clip">
-      <div id="ink-scale">
-        <div id="quote" role="img" aria-label="Molly 的原信">
-          <span id="letter-lead" class="lead"></span><span id="letter-tail" class="tail"></span>
-        </div>
-        <div id="excerpt" aria-hidden="true">
-          <span id="excerpt-lead" class="lead"></span><span id="excerpt-tail" class="tail"></span>
-        </div>
-      </div>
+    <div id="quote" role="img" aria-label="Molly 的原信">
+      <span class="lead"></span><span id="letter-tail" class="tail"></span>
     </div>
-    <div id="quote-marks" aria-hidden="true"><span id="quote-open"></span><span id="quote-close"></span></div>
+    <div id="excerpt" aria-hidden="true"><span id="excerpt-tail" class="tail"></span></div>
   </div>
 </div>
+<div id="quote-marks" aria-hidden="true"><span id="quote-open"></span><span id="quote-close"></span></div>
 <img id="location" src="assets/reply-location.webp" alt="From New York, USA">
-<img id="postal" src="assets/reply-postage.webp" alt="">
+<div id="postal" aria-hidden="true"></div>
 <img id="postage-placeholder" src="assets/postage-placeholder.svg" alt="">
-<img id="reply-postage" src="assets/reply-postage.webp" alt="">
+<img id="reply-postage" src="assets/incoming-stamp.webp" alt="">
 <span id="empty" aria-hidden="true"> Record this moment</span>
 <textarea id="message" aria-label="回信正文" inputmode="text" spellcheck="false"></textarea>
 </article>
@@ -88,4 +82,4 @@
     </dl>
     <div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="phases"></div>
   </aside>
-</div><script src="motion-spec.js?v=travel550"></script><script src="stage.js?v=figma33"></script><script src="workbench.js?v=figma33"></script></body></html>
+</div><script src="motion-spec.js?v=linked550"></script><script src="stage.js?v=linked550"></script><script src="workbench.js?v=linked550"></script></body></html>

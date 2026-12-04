@@ -1,7 +1,7 @@
 (() => {
   const ease='cubic-bezier(.22,.72,.2,1)';
   const travelMs=550;
-  const inkEase='linear';
+  const sharedEase='cubic-bezier(0.42, 0, 0.58, 1)';
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
   const fade=(selector,start,duration,from,to)=>track(selector,start,duration,{opacity:from},{opacity:to},'linear');
@@ -12,18 +12,16 @@
   const secs=ms=>(ms/1000).toFixed(2)+' 秒';
   const sendFraction=.47;
   // All coordinates are in points, relative to the 398 × 562 postcard.
-  // Anchors are local points. For each text block they are alpha-weighted ink
-  // centers from the source and excerpt masks, so shortening the copy cannot pull it sideways.
   const formats={
     landscape:{label:'横版图片', photo:{x:8,y:12,w:382,h:287,endY:59,endW:241},
-      letter:{x:8,y:311,w:262,h:207,anchor:[119.154,106.095]},excerpt:{x:263,y:199,w:123,h:41,size:14,anchor:[56.752,22.149]},
+      letter:{x:8,y:311,w:262,h:207},excerpt:{x:263,y:199,w:123,h:41,size:14},
       prefixWidth:152,open:[255,194],close:[384,227],postalY:311},
     portrait:{label:'竖版图片', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
-      letter:{x:8,y:364,w:382,h:154,anchor:[177.761,71.111]},
-      excerpt:{x:204,y:230,w:182,h:41,size:14,anchor:[86.975,21.785]},
+      letter:{x:8,y:364,w:382,h:154},
+      excerpt:{x:204,y:230,w:182,h:41,size:14},
       prefixWidth:252,open:[196,225],close:[386,256],postalY:12},
-    text:{label:'纯文字',photo:null,letter:{x:8,y:271,w:382,h:247,anchor:[177.842,82.204]},
-      excerpt:{x:66,y:126,w:266,h:47,size:16,anchor:[121.716,24.440]},prefixWidth:324,open:[52,120],close:[332,158],postalY:12}
+    text:{label:'纯文字',photo:null,letter:{x:8,y:271,w:382,h:247},
+      excerpt:{x:66,y:126,w:266,h:47,size:16},prefixWidth:324,open:[52,120],close:[332,158],postalY:12}
   };
   const doneTimes={dismiss:450,center:820,postage:320,postageHold:160,turn:1000,send:630};
   const scenes={},flows={};
@@ -45,43 +43,35 @@
     ]}]};
   }
 
-  // A quadratic start joins a constant-speed finish with the same velocity.
-  const rampFraction=.3;
-  const rampDistance=rampFraction/(2-rampFraction);
-  const rampEase='cubic-bezier(.333333333,0,.666666667,.333333333)';
-  function travel(selector,duration,x1,y1,x2,y2,endScale=1){
-    const rampMs=Math.round(duration*rampFraction);
-    const pose=t=>moveAndScale(x1+(x2-x1)*t,y1+(y2-y1)*t,1+(endScale-1)*t);
-    const join=pose(rampDistance);
-    return [track(selector,0,rampMs,pose(0),join,rampEase),
-      track(selector,rampMs,duration-rampMs,join,pose(1),'linear')];
-  }
-
   function inkTracks(format,p){
     const {letter,excerpt}=format;
-    // Preserve the ink fades' relative timing from the original 700 ms move.
-    const inkTime=ms=>Math.round(ms*p.text/700);
     const endScale=excerpt.size/20;
-    const scale=k=>({transform:'scale('+k+')'});
-    const anchor=layout=>moveAndScale(layout.x+layout.anchor[0],layout.y+layout.anchor[1],1);
-    // The clip is in card coordinates so scaling the glyphs cannot accelerate its edges.
-    const box=layout=>({width:layout.w+'px',height:layout.h+'px',
-      transform:'translate('+(-layout.anchor[0])+'px,'+(-layout.anchor[1])+'px)'});
+    const halfway=Math.round(p.text/2);
+    // Interpolate size in the ink's own coordinate space, before its scale transform.
+    const endWidth=excerpt.w/endScale, endHeight=excerpt.h/endScale;
+    const inkBox=t=>({
+      transform:'scale('+(1+(endScale-1)*t)+')',
+      width:(letter.w+(endWidth-letter.w)*t)+'px',
+      height:(letter.h+(endHeight-letter.h)*t)+'px'
+    });
+    const blendAt=ms=>Math.round(ms*p.crossfade/300);
+    const travelAt=ms=>Math.round(ms*p.text/720);
     return [
       track('#moving-copy',0,p.text,
-        {...anchor(letter),color:'#133667'},{...anchor(excerpt),color:'#a6a6a6'},inkEase),
-      track('#ink-scale',0,p.inkSettled,scale(1),scale(endScale),inkEase),
-      track('#ink-box',0,p.inkSettled,box(letter),box(excerpt),inkEase),
-      track('#quote-marks',0,p.inkSettled,scale(1/endScale),scale(1),inkEase),
-      fade('#letter-tail',0,inkTime(232),1,0),fade('#excerpt-tail',inkTime(58),inkTime(232),0,1),
-      fade('#letter-lead',0,p.inkSettled,1,0),fade('#excerpt-lead',0,p.inkSettled,0,1),
-      fade('#quote-open',inkTime(438),inkTime(165),0,1),fade('#quote-close',inkTime(506),inkTime(165),0,1)
+        {...moveAndScale(letter.x,letter.y,1),color:'#133667'},
+        {...moveAndScale(excerpt.x,excerpt.y,1),color:'#a6a6a6'},sharedEase),
+      track('#ink-box',0,halfway,inkBox(0),inkBox(.5),'cubic-bezier(.42,0,.71,.5)'),
+      track('#ink-box',halfway,p.inkSettled-halfway,inkBox(.5),inkBox(1),'cubic-bezier(.29,.3,.58,1)'),
+      track('#letter-tail',0,blendAt(240),{opacity:1},{opacity:0},'ease-in-out'),
+      track('#excerpt-tail',blendAt(60),p.crossfade-blendAt(60),{opacity:0},{opacity:1},'ease-in-out'),
+      fade('#quote-open',travelAt(450),travelAt(170),0,1),
+      fade('#quote-close',travelAt(520),travelAt(170),0,1)
     ];
   }
 
   function replyFlow(format,p){
-    const {photo,letter,excerpt}=format;
-    const arrival=photo?p.photo:p.footer;
+    const {photo}=format;
+    const arrival=p.text;
     const settledAt=Math.max(arrival,p.text,p.footer);
     const keyboardAt=settledAt+p.hold, editAt=keyboardAt+p.keyboard;
     const centerEnd=Math.max(p.center,p.dismiss);
@@ -95,19 +85,21 @@
     ];
     const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票和底部按钮同步淡出。')];
     if(photo){
-      tracks.push(...travel('#photo',p.photo,0,0,0,photo.endY-photo.y,photo.endW/photo.w));
+      tracks.push(track('#photo',0,p.photo,moveAndScale(0,0,1),
+        moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
     }
     tracks.push(...inkTracks(format,p));
     cues.push(
-      cue('摘录收至最终大小',0,p.inkSettled,'文字匀速缩小到最终摘录尺寸，原信末尾线性淡出。'),
-      cue(photo?'图文到位':'灰色摘录到位',0,p.text,'文字匀速移动并渐变为最终灰色。')
+      cue('原文过渡为摘录',0,p.crossfade,'开头笔迹持续可见，其余原文淡出，短摘录接续显现。'),
+      cue('摘录收至最终大小',0,p.inkSettled,'笔迹分两段缩小，先达到摘录字号，再随整段位移落定。'),
+      cue(photo?'图文到位':'灰色摘录到位',0,p.text,'文字以普通缓入缓出移动，落定时转为最终灰色。')
     );
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
       track('#card',keyboardAt,p.keyboard,card(16,149),card(16,-15),keyboardEase),
       track('#keyboard',keyboardAt,p.keyboard,y(320),y(0),keyboardEase),
       track('#fonts',keyboardAt,p.keyboard,y(320),y(0),keyboardEase),fade('#fonts',keyboardAt,Math.round(p.keyboard*.7),0,1),
-      track('#reply-chrome',keyboardAt,p.keyboard/2,{opacity:0},{opacity:1},'ease-in-out'),
+      track('#reply-chrome',keyboardAt,p.keyboard,{opacity:0},{opacity:1},'ease-in-out'),
       fade('#handle',keyboardAt,Math.round(p.keyboard*.6),1,0),
       track('#card',editAt,p.center,card(16,-15),card(15,155)),track('#keyboard',editAt,p.dismiss,y(0),y(325)),
       fade('#fonts',editAt,Math.round(p.dismiss*260/450),1,0),track('#fonts',editAt,Math.round(p.dismiss*400/450),y(0),y(155)),
@@ -141,11 +133,12 @@
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
     const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,inkSettled:Math.round(travelMs*.8),
+      crossfade:Math.round(travelMs*(5/12)/10)*10,
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
   scenes.stamp={name:'邮戳消失'};
   const stampTimes={press:110,hide:190,expand:420};
   flows.stamp={...stampFlow(stampTimes),timings:stampTimes};
-  window.postcardMotion={scenes,flows,formats,inkEase,photoEasing:{rampFraction,rampDistance,rampEase,finishEasing:"linear"}};
+  window.postcardMotion={scenes,flows,formats,sharedEase};
 })();

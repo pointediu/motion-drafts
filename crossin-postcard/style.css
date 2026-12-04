@@ -9,7 +9,11 @@
 .holder-details{position:absolute;top:760px;left:0;width:430px;height:62px}
 #card{left:0;top:0;width:398px;height:562px;background:white;overflow:clip;transform:translate(16px,149px);transform-origin:0 0;margin:0;border-radius:4px;box-shadow:0 0 30px rgb(0 0 0 / 15%)}#device[data-raised] #card{box-shadow:0 0 30px rgb(0 0 0 / 10%)}#card>*{position:absolute}#paper{left:0;top:0;width:398px;height:299px;background:url(assets/reply-paper.webp) center/cover;opacity:0}#photo{left:8px;top:12px;width:382px;height:287px;transform-origin:0 0;background:url(assets/liberty.jpg) center/cover}#postage-placeholder,#reply-postage,#empty{opacity:0}
 @property --card-scale{syntax:"<number>";inherits:true;initial-value:1}
-#postal,#reply-postage{left:278px;top:311px;width:112px;height:251px;mix-blend-mode:multiply;clip-path:inset(0 0 108px)}#postage-placeholder{left:316px;top:311px;width:66px;height:86px}#location{left:8px;top:522px;width:382px;height:24px}#empty,#message{left:8px;top:311px}#empty{width:265px;height:207px;color:#a6a6a6;white-space:pre;font:400 20px/20px "Reenie Beanie",cursive;letter-spacing:.2px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:400 20px/23px "Reenie Beanie","Kaiti SC",cursive;letter-spacing:.2px;color:#133667;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}
+#postal,#reply-postage{left:316px;top:311px;width:66px;height:86px}
+#postal{background:url(assets/incoming-stamp.webp) center/contain no-repeat}
+#device.postmark-demo #postal{width:112px;height:251px;transform:translateX(-38px);background-image:url(assets/reply-postage.webp);clip-path:inset(0 0 108px)}
+#device:not(.postmark-demo) .holder-stack::after{content:"";position:absolute;left:278px;top:310px;width:112px;height:153px;background:white url(assets/incoming-stamp.webp) 38px 1px/66px 86px no-repeat}
+#postage-placeholder{left:316px;top:311px;width:66px;height:86px}#location{left:8px;top:522px;width:382px;height:24px}#empty,#message{left:8px;top:311px}#empty{width:265px;height:207px;color:#a6a6a6;white-space:pre;font:400 20px/20px "Reenie Beanie",cursive;letter-spacing:.2px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:400 20px/23px "Reenie Beanie","Kaiti SC",cursive;letter-spacing:.2px;color:#133667;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}
 /* A Done timeline frame without a typed draft uses the Figma sample reply. */
 #device[data-composed]:not(.custom) #empty{width:262px;font-size:0;background:url(assets/letter-landscape.webp) left top/262px 207px no-repeat}#device.custom #message,#device.editing #message{visibility:visible}#device[data-font="1"] #message{font-family:"Special Elite",ui-monospace,monospace;font-size:17px}#device[data-font="2"] #message{font-family:system-ui,sans-serif;font-size:17px}
 #actions{left:0;top:801px;width:430px;height:107px}#actions>button,#new-card{position:absolute;top:25px;height:56px}#new-card{left:20px;width:175px}#reply{left:207px;width:111px}#stamp{left:330px;width:80px}#new-card img,#reply img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:26px}#new-card img{width:127px}#reply img{width:77px}
@@ -34,8 +38,9 @@
 #device.native-keyboard #keyboard{visibility:hidden}
 
 #moving-copy{isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
-#ink-scale,#ink-box,#quote,#excerpt,#quote-marks{position:absolute;top:0;left:0;transform-origin:0 0}
-.ink-clip{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+#ink-box,#quote,#excerpt,#quote-marks{position:absolute;top:0;left:0;transform-origin:0 0}
+#ink-box{overflow:hidden;isolation:isolate}
+#quote-marks{color:#a6a6a6;pointer-events:none}
 #quote span,#excerpt span{position:absolute;inset:0;background:currentColor;mix-blend-mode:plus-lighter;mask:var(--ink-image) left top/100% 100% no-repeat}
 #quote{--ink-image:var(--letter-image)}
 #excerpt{--ink-image:var(--excerpt-image)}

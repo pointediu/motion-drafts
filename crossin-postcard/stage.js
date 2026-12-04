@@ -10,7 +10,7 @@
     const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
     $('photo').hidden=!photo;
     if(photo){pos($('photo'),photo.x,photo.y);box($('photo'),photo.w,photo.h);}
-    pos($('postal'),278,postalY);
+    pos($('postal'),316,postalY);
     const excerptScale=excerpt.size/20;
     box($('quote'),letter.w,letter.h);
     box($('excerpt'),excerpt.w,excerpt.h);
@@ -19,8 +19,8 @@
       $(id).style.setProperty('--prefix-w',format.prefixWidth*k+'px');
       $(id).style.setProperty('--prefix-h',prefixHeight*k+'px');
     }
-    pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
-    pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
+    pos($('quote-open'),...open);
+    pos($('quote-close'),...close);
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
     $('excerpt').style.transform='scale('+(1/excerptScale)+')';
   }
@@ -135,6 +135,7 @@
   }
   function setView(next){
     view=next;
+    phone.classList.toggle('postmark-demo',selectedScene==='stamp');
     const editing=view==='editing';
     phone.classList.toggle('editing',editing);
     $('veil').hidden=view!=='discard';
