@@ -7,8 +7,9 @@
   function summary(key){
     const scene=scenes[key];
     if(key==='stamp')return '邮戳按钮收起后，Send a card 和 Reply 同时展宽。';
-    const visual=scene.format==='text'?'信纸中央':'照片右下方';
-    return '原信缩小并逐渐转灰，连续移动到'+visual+'的摘录位置。';
+    if(scene.format==='portrait')return '文字围绕字迹中心等比缩小，沿右上方向移入照片旁的摘录位置。';
+    if(scene.format==='text')return '下方通栏原文向上收拢，在信纸中央变成灰色摘录。';
+    return '原信缩小并逐渐转灰，连续移动到照片右下方的摘录位置。';
   }
   function duration(flow){
     return flow.editAt===undefined?seconds(flow.endAt)+' s':seconds(flow.editAt)+' s + '+seconds(flow.endAt-flow.editAt)+' s';
@@ -52,16 +53,15 @@
     const flow=flows[active], p=flow.timings;
     $('duration').textContent=duration(flow);
     const isReply=active!=='stamp';
-    $('keyboard-fact').hidden=$('text-ease').hidden=!isReply;
+    $('keyboard-fact').hidden=!isReply;
     const hasTravel=Boolean(p.photo||p.text);
     $('travel-fact').hidden=!hasTravel;
     $('travel-value').textContent=hasTravel?seconds(p.photo??p.text)+' s':'';
-    $('shape-ease-label').textContent=isReply?'移动曲线':'按钮曲线';
+    $('shape-ease-label').textContent=isReply?'移动、缩放与转灰':'按钮曲线';
     $('shape-ease-label').parentElement.hidden=isReply&&!hasTravel;
     $('shape-ease').textContent=isReply?'缓入缓出 · (0.42, 0, 0.58, 1)':'(0.22, 0.72, 0.20, 1)';
     if(isReply){
       $('keyboard-value').textContent=seconds(p.keyboard)+' s';
-      $('text-value').textContent=motion.inkEase.replace('cubic-bezier','');
     }
     $('phases').replaceChildren(...flow.groups.map(group=>makeGroup(active,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
@@ -103,7 +103,7 @@
     });
     const layout=spec.format?motion.formats[spec.format]:undefined;
     const json=JSON.stringify({name:spec.name,canvas:{width:430,height:932,unit:'pt'},timeUnit:'ms',
-      layout,timings:timeline.timings,travelEasing:layout?motion.sharedEase:undefined,inkEasing:layout?motion.inkEase:undefined,groups},null,2);
+      layout,timings:timeline.timings,travelEasing:layout?motion.sharedEase:undefined,inkEasing:layout?motion.sharedEase:undefined,groups},null,2);
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(json);
       else{

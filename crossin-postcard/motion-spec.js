@@ -2,7 +2,6 @@
   const ease='cubic-bezier(.22,.72,.2,1)';
   const travelMs=700;
   const sharedEase='cubic-bezier(0.42, 0, 0.58, 1)';
-  const inkEase='cubic-bezier(0.36, 0, 0.20, 1)';
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
   const fade=(selector,start,duration,from,to)=>track(selector,start,duration,{opacity:from},{opacity:to},'linear');
@@ -13,15 +12,18 @@
   const secs=ms=>(ms/1000).toFixed(2)+' 秒';
   const sendFraction=.47;
   // All coordinates are in points, relative to the 398 × 562 postcard.
+  // Anchors are local points. In the wide text blocks they are alpha-weighted ink
+  // centers from the two Figma masks, so shortening the copy cannot pull it sideways.
   const formats={
     landscape:{label:'4:3 横图', photo:{x:8,y:12,w:382,h:287,endY:59,endW:241},
-      letter:{x:8,y:311,w:262,h:207},excerpt:{x:263,y:199,w:123,h:41,size:14},
+      letter:{x:8,y:311,w:262,h:207,anchor:[0,0]},excerpt:{x:263,y:199,w:123,h:41,size:14,anchor:[0,0]},
       open:[255,194],close:[384,227],postalY:311},
     portrait:{label:'2:3 竖图', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
-      letter:{x:8,y:364,w:382,h:154},excerpt:{x:204,y:230,w:182,h:41,size:14},
+      letter:{x:8,y:364,w:382,h:154,anchor:[177.761,71.111]},
+      excerpt:{x:204,y:230,w:182,h:41,size:14,anchor:[86.975,21.785]},
       open:[196,225],close:[386,256],postalY:12},
-    text:{label:'纯文字',photo:null,letter:{x:12,y:235,w:258,h:283},
-      excerpt:{x:66,y:126,w:266,h:47,size:16},open:[52,120],close:[332,158],postalY:34}
+    text:{label:'纯文字',photo:null,letter:{x:8,y:271,w:382,h:247,anchor:[177.842,82.204]},
+      excerpt:{x:66,y:126,w:266,h:47,size:16,anchor:[121.716,24.440]},open:[52,120],close:[332,158],postalY:12}
   };
   const doneTimes={dismiss:450,center:820,postage:320,postageHold:160,turn:1000,send:630};
   const scenes={},flows={};
@@ -54,20 +56,19 @@
     const doneEnd=Math.max(turnAt+p.turn,sendAt+p.send);
     const tracks=[
       fade('#surround',0,410,1,0),
-      ...(photo?['#actions','#postal','#circle']:['#actions','#postal']).map(s=>fade(s,0,p.footer,1,0)),
+      ...['#actions','#postal','#circle'].map(s=>fade(s,0,p.footer,1,0)),
       fade('#paper',0,Math.min(arrival,620),0,1)
     ];
-    const cues=[cue('原信邮票与按钮淡出',0,p.footer,photo?'原信邮票、圆戳和底部按钮同步淡出。':'右上角的邮票和底部按钮同步淡出。')];
+    const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票、圆戳和底部按钮同步淡出。')];
     if(photo){
       tracks.push(track('#photo',0,travelMs,moveAndScale(0,0,1),
         moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
       cues.push(cue('照片落定',0,travelMs,'保持画幅和裁切，等比缩小到摘录左侧。'));
     }
     tracks.push(
-      track('#moving-copy',0,p.text,{translate:letter.x+'px '+letter.y+'px'},
-        {translate:excerpt.x+'px '+excerpt.y+'px'},sharedEase),
-      track('#moving-copy',0,p.text,{scale:'1',color:'#133667'},
-        {scale:String(excerpt.size/20),color:'#a6a6a6'},inkEase),
+      track('#moving-copy',0,p.text,
+        {...moveAndScale(letter.x+letter.anchor[0],letter.y+letter.anchor[1],1),color:'#133667'},
+        {...moveAndScale(excerpt.x+excerpt.anchor[0],excerpt.y+excerpt.anchor[1],excerpt.size/20),color:'#a6a6a6'},sharedEase),
       track('#quote',0,p.crossfade,{opacity:1},{opacity:0},sharedEase),
       track('#morph-excerpt',0,p.crossfade,{opacity:0},{opacity:1},sharedEase),
       fade('#quote-open',440,160,0,1),fade('#quote-close',510,160,0,1)
@@ -111,12 +112,12 @@
   for(const [formatKey,format] of Object.entries(formats)){
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
-    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:420,
+    const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:290,
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
   scenes.stamp={name:'邮戳按钮收起'};
   const stampTimes={press:110,hide:190,expand:420};
   flows.stamp={...stampFlow(stampTimes),timings:stampTimes};
-  window.postcardMotion={scenes,flows,formats,sharedEase,inkEase};
+  window.postcardMotion={scenes,flows,formats,sharedEase};
 })();

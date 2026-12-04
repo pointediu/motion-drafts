@@ -32,14 +32,13 @@
 
 #device.native-keyboard #keyboard{visibility:hidden}
 
-#moving-copy{top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
+#moving-copy{isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
 #quote,#morph-excerpt{position:absolute;left:0;top:0;transform-origin:0 0}
 #quote{background:currentColor;mask:var(--letter-image) center/100% 100% no-repeat}
 #device[data-format=landscape]{--letter-image:url(assets/letter-landscape.webp)}
 #device[data-format=portrait]{--letter-image:url(assets/letter-portrait.webp)}
-#device[data-format=text]{--letter-image:url(assets/letter-text.webp)}
-#device[data-format=text] #postal{width:66px;height:86px;filter:drop-shadow(0 0 2px rgb(0 0 0 / .25))}
-#morph-excerpt{width:var(--excerpt-w);height:var(--excerpt-h);background:currentColor;mask:var(--excerpt-image) center/100% 100% no-repeat;opacity:0}
+#device[data-format=text]{--letter-image:url(assets/letter-text-wide.webp)}
+#morph-excerpt{mix-blend-mode:plus-lighter;width:var(--excerpt-w);height:var(--excerpt-h);background:currentColor;mask:var(--excerpt-image) center/100% 100% no-repeat;opacity:0}
 #excerpt{pointer-events:none}
 #quote-open,#quote-close{position:absolute;width:7px;height:6px;opacity:0}
 :root{--line:#dfe0d9;--muted:#63695f;--soft:#e8eee8;--ink:#20221e}
