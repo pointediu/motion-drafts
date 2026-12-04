@@ -1,15 +1,25 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=layouts19"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=catalog20"></head>
 <body>
 <div class="workbench">
   <nav class="catalog" aria-label="动效目录">
     <h2>动效目录</h2>
-    <div class="choices">
-      <section class="format-group"><h3>2:3 竖图</h3><button type="button" class="scene" data-scene="portrait-reply" aria-label="2:3 竖图 · 手写显现" aria-pressed="false">手写显现</button><button type="button" class="scene" data-scene="portrait-magic" aria-label="2:3 竖图 · 神奇移动" aria-pressed="false">神奇移动</button></section>
-      <section class="format-group"><h3>4:3 横图</h3><button type="button" class="scene" data-scene="reply" aria-label="4:3 横图 · 手写显现" aria-pressed="true">手写显现</button><button type="button" class="scene" data-scene="magic" aria-label="4:3 横图 · 神奇移动" aria-pressed="false">神奇移动</button></section>
-      <section class="format-group"><h3>纯文字</h3><button type="button" class="scene" data-scene="text-reply" aria-label="纯文字 · 手写显现" aria-pressed="false">手写显现</button><button type="button" class="scene" data-scene="text-magic" aria-label="纯文字 · 神奇移动" aria-pressed="false">神奇移动</button></section>
+    <div class="catalog-tabs" role="tablist" aria-label="回信方案">
+      <button id="tab-magic" type="button" role="tab" aria-controls="panel-magic" aria-selected="true">神奇移动</button>
+      <button id="tab-drafts" type="button" role="tab" aria-controls="panel-drafts" aria-selected="false" tabindex="-1">草稿箱</button>
     </div>
-    <button type="button" class="scene stamp-scene" data-scene="stamp" aria-pressed="false">邮戳按钮收起</button>
+    <section id="panel-magic" class="choices" role="tabpanel" aria-labelledby="tab-magic">
+      <button type="button" class="scene" data-scene="portrait-magic" aria-label="2:3 竖图 · 神奇移动" aria-pressed="false">2:3 竖图</button>
+      <button type="button" class="scene" data-scene="magic" aria-label="4:3 横图 · 神奇移动" aria-pressed="true">4:3 横图</button>
+      <button type="button" class="scene" data-scene="text-magic" aria-label="纯文字 · 神奇移动" aria-pressed="false">纯文字</button>
+    </section>
+    <section id="panel-drafts" class="choices" role="tabpanel" aria-labelledby="tab-drafts" hidden>
+      <h3>手写显现</h3>
+      <button type="button" class="scene" data-scene="portrait-reply" aria-label="2:3 竖图 · 手写显现" aria-pressed="false">2:3 竖图</button>
+      <button type="button" class="scene" data-scene="reply" aria-label="4:3 横图 · 手写显现" aria-pressed="false">4:3 横图</button>
+      <button type="button" class="scene" data-scene="text-reply" aria-label="纯文字 · 手写显现" aria-pressed="false">纯文字</button>
+    </section>
+    <div class="standalone"><button type="button" class="scene stamp-scene" data-scene="stamp" aria-pressed="false">邮戳按钮收起</button></div>
   </nav>
   <section class="stage-column" aria-label="手动交互预览"><div id="viewport">
 <main id="device" aria-label="明信片交互原型">
@@ -21,7 +31,7 @@
 <article id="card" aria-label="Molly 的明信片">
 <div id="paper"></div><div id="photo" role="img" aria-label="自由女神像"></div>
 <div id="moving-copy">
-  <div id="quote" role="img" aria-label="Molly 的原信"><span id="full-letter"></span></div><div id="morph-excerpt" aria-hidden="true"></div>
+  <div id="quote" role="img" aria-label="Molly 的原信"></div><div id="morph-excerpt" aria-hidden="true"></div>
 </div>
 <div id="excerpt" aria-hidden="true">
   <div id="hand-ink"><i></i><i></i><i></i></div>
@@ -69,4 +79,4 @@
     </dl>
     <div class="timing-head"><h3>动效时序</h3><span>点击查看结束帧</span></div><div id="phases"></div>
   </aside>
-</div><script src="motion-spec.js?v=layouts19"></script><script src="stage.js?v=layouts19"></script><script src="workbench.js?v=layouts19"></script></body></html>
+</div><script src="motion-spec.js?v=catalog20"></script><script src="stage.js?v=catalog20"></script><script src="workbench.js?v=catalog20"></script></body></html>

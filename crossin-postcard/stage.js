@@ -2,8 +2,6 @@
   const $ = id => document.getElementById(id);
   const phone=$('device'), viewport=$('viewport'), field=$('message');
   const {flows,formats,scenes}=window.postcardMotion;
-  const letterText='New York is absolutely amazing! The city feels alive every second—bright lights, rushing crowds';
-  $('full-letter').textContent=letterText.repeat(4);
   function applyFormat(key){
     const scene=scenes[key],format=formats[scene.format];
     const {photo,letter,excerpt,open,close,postalY}=format;
@@ -13,7 +11,11 @@
     const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
     $('photo').hidden=!photo;
     if(photo){pos($('photo'),photo.x,photo.y);box($('photo'),photo.w,photo.h);}
-    pos($('postal'),278,postalY);pos($('circle'),299.611,postalY+21);
+    const textOnly=scene.format==='text';
+    $('postal').src=textOnly?'assets/incoming-stamp.webp':'assets/postal.png';
+    pos($('postal'),textOnly?316:278,postalY);
+    $('circle').hidden=textOnly;
+    pos($('circle'),299.611,postalY+21);
     $('moving-copy').style.transform='translate('+letter.x+'px,'+letter.y+'px)';
     box($('quote'),letter.w,letter.h);
     pos($('excerpt'),excerpt.x,excerpt.y);box($('excerpt'),excerpt.w,excerpt.h);
@@ -25,9 +27,9 @@
     phone.style.setProperty('--line-height',excerpt.size+'px');
     $('morph-excerpt').style.transform='scale('+(20/excerpt.size)+')';
   }
-  applyFormat('reply');
-  let replyVariant='reply';
-  let replyFlow=flows.reply, stampFlow=flows.stamp;
+  applyFormat('magic');
+  let replyVariant='magic';
+  let replyFlow=flows.magic, stampFlow=flows.stamp;
   let {editAt,endAt}=replyFlow;
   phone.dataset.replyVariant=replyVariant;
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');

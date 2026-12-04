@@ -19,8 +19,8 @@
     portrait:{label:'2:3 竖图', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
       letter:{x:8,y:364,w:382,h:154},excerpt:{x:204,y:230,w:182,h:41,size:14},
       open:[196,225],close:[386,256],postalY:12},
-    text:{label:'纯文字',photo:null,letter:{x:16,y:28,w:252,h:477},
-      excerpt:{x:66,y:126,w:266,h:47,size:16},open:[52,120],close:[332,158],postalY:12}
+    text:{label:'纯文字',photo:null,letter:{x:12,y:235,w:258,h:283},
+      excerpt:{x:66,y:126,w:266,h:47,size:16},open:[52,120],close:[332,158],postalY:34}
   };
   const doneTimes={dismiss:450,center:820,postage:320,postageHold:160,turn:1000,send:630};
   const scenes={},flows={};
@@ -55,10 +55,10 @@
     const doneEnd=Math.max(turnAt+p.turn,sendAt+p.send);
     const tracks=[
       fade('#surround',0,410,1,0),
-      ...['#actions','#postal','#circle'].map(s=>fade(s,0,p.footer,1,0)),
+      ...(photo?['#actions','#postal','#circle']:['#actions','#postal']).map(s=>fade(s,0,p.footer,1,0)),
       fade('#paper',0,Math.min(arrival,620),0,1)
     ];
-    const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票、圆戳和底部按钮同步淡出。')];
+    const cues=[cue('原信邮票与按钮淡出',0,p.footer,photo?'原信邮票、圆戳和底部按钮同步淡出。':'右上角的邮票和底部按钮同步淡出。')];
     if(photo){
       tracks.push(track('#photo',0,travelMs,moveAndScale(0,0,1),
         moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
@@ -88,7 +88,7 @@
       track('#card',keyboardAt,p.keyboard,card(16,149),card(16,-15),keyboardEase),
       track('#keyboard',keyboardAt,p.keyboard,y(320),y(0),keyboardEase),
       track('#fonts',keyboardAt,p.keyboard,y(320),y(0),keyboardEase),fade('#fonts',keyboardAt,Math.round(p.keyboard*.7),0,1),
-      track('#reply-chrome',keyboardAt,p.keyboard,{opacity:0},{opacity:1},'ease-in-out'),
+      track('#reply-chrome',keyboardAt,p.keyboard/2,{opacity:0},{opacity:1},'ease-in-out'),
       fade('#handle',keyboardAt,Math.round(p.keyboard*.6),1,0),
       track('#card',editAt,p.center,card(16,-15),card(15,155)),track('#keyboard',editAt,p.dismiss,y(0),y(325)),
       fade('#fonts',editAt,Math.round(p.dismiss*260/450),1,0),track('#fonts',editAt,Math.round(p.dismiss*400/450),y(0),y(155)),

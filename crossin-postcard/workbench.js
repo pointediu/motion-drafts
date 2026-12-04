@@ -16,14 +16,41 @@
   }
   function urlScene(){
     const query=new URL(location.href).searchParams;
-    const flow=query.get('flow')||'reply';
+    const flow=query.get('flow')||(query.get('tab')==='drafts'?'reply':'magic');
     if(flow==='stamp')return 'stamp';
     const prefix={'2x3':'portrait-','4x3':'',text:'text-'}[query.get('format')]||'';
     const key=prefix+flow;
-    return Object.hasOwn(scenes,key)?key:'reply';
+    return Object.hasOwn(scenes,key)?key:'magic';
   }
   let active='',copyTimer;
   const buttons=[...document.querySelectorAll('.scene')];
+  const tabs=[...document.querySelectorAll('.catalog-tabs [role=tab]')];
+  let lastReply=urlScene()==='stamp'?'magic':urlScene();
+  function updateCatalog(key){
+    if(key!=='stamp')lastReply=key;
+    const current=scenes[lastReply].effect==='reply'?'panel-drafts':'panel-magic';
+    for(const tab of tabs){
+      const panel=$(tab.getAttribute('aria-controls')), selected=panel.id===current;
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex=selected?0:-1;
+      panel.hidden=!selected;
+    }
+  }
+  function switchTab(tab){
+    const effect=tab.id==='tab-drafts'?'reply':'magic';
+    const {format}=scenes[lastReply];
+    const key=Object.keys(scenes).find(k=>scenes[k].format===format && scenes[k].effect===effect);
+    if(key!==active)openScene(key);
+  }
+  for(const tab of tabs){
+    tab.onclick=()=>switchTab(tab);
+    tab.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      const target=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs.find(item=>item!==tab);
+      target.focus();switchTab(target);
+    };
+  }
   function clearCue(){
     document.querySelector('#phases [aria-pressed=true]')?.setAttribute('aria-pressed','false');
   }
@@ -71,12 +98,14 @@
     clearCue();
     if(key===active)return;
     active=key;
+    updateCatalog(key);
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.scene===key));
     $('scene-summary').textContent=summary(key);
     refreshFacts();
     if(updateURL && ['http:','https:'].includes(location.protocol)){
       const u=new URL(location.href);
       const scene=scenes[key];
+      u.searchParams.delete('tab');
       u.searchParams.set('flow',scene.effect||'stamp');
       if(scene.format)u.searchParams.set('format',{portrait:'2x3',landscape:'4x3',text:'text'}[scene.format]);
       else u.searchParams.delete('format');
