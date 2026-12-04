@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const phone=$('device'), viewport=$('viewport'), field=$('message');
-  const {flows,formats,scenes}=window.postcardMotion;
+  const {flows,formats,scenes,quoteMark}=window.postcardMotion;
   function applyFormat(key){
     const scene=scenes[key],format=formats[scene.format];
     const {photo,letter,excerpt,open,close,postalY}=format;
@@ -17,6 +17,8 @@
     pos($('excerpt'),-excerpt.anchor[0]/excerptScale,-excerpt.anchor[1]/excerptScale);
     box($('quote'),letter.w,letter.h);
     box($('excerpt'),excerpt.w,excerpt.h);
+    box($('quote-open'),quoteMark.w,quoteMark.h);
+    box($('quote-close'),quoteMark.w,quoteMark.h);
     pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
     pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');

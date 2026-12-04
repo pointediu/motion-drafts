@@ -11,6 +11,7 @@
   const cue=(name,start,end,detail)=>({name,start,end,detail});
   const secs=ms=>(ms/1000).toFixed(2)+' 秒';
   const sendFraction=.47;
+  const quoteMark={w:7,h:6};
   // All coordinates are in points, relative to the 398 × 562 postcard.
   // Anchors are local points. For each text block they are alpha-weighted ink
   // centers from the source and excerpt masks, so shortening the copy cannot pull it sideways.
@@ -27,6 +28,20 @@
   };
   const doneTimes={dismiss:450,center:820,postage:320,postageHold:160,turn:1000,send:630};
   const scenes={},flows={};
+
+  function excerptWindow(format,duration){
+    const {letter,excerpt,open,close}=format;
+    const left=Math.min(excerpt.x,open[0],close[0]);
+    const top=Math.min(excerpt.y,open[1],close[1]);
+    const right=Math.max(excerpt.x+excerpt.w,open[0]+quoteMark.w,close[0]+quoteMark.w);
+    const bottom=Math.max(excerpt.y+excerpt.h,open[1]+quoteMark.h,close[1]+quoteMark.h);
+    // Card coordinates keep the landing frame still while the ink inside it keeps moving.
+    const rect=(l,t,r,b)=>({clipPath:`polygon(${l}px ${t}px, ${r}px ${t}px, ${r}px ${b}px, ${l}px ${b}px)`});
+    return track('#copy-window',0,duration,
+      rect(Math.min(letter.x,left),Math.min(letter.y,top),
+        Math.max(letter.x+letter.w,right),Math.max(letter.y+letter.h,bottom)),
+      rect(left,top,right,bottom),sharedEase);
+  }
 
   function stampFlow(p){
     const expandAt=p.press+p.hide,endAt=expandAt+p.expand;
@@ -62,7 +77,8 @@
     const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票、圆戳和底部按钮同步淡出。')];
     if(photo){
       tracks.push(track('#photo',0,p.photo,moveAndScale(0,0,1),
-        moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
+        moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase),
+        excerptWindow(format,p.textFrame));
     }
     tracks.push(
       track('#moving-copy',0,p.text,
@@ -74,7 +90,8 @@
     );
     cues.push(
       cue(photo?'图文同步落定':'摘录落定',0,p.text,photo?'照片和文字同步起步、加速和减速，等比缩小到各自的落点。':'原文向信纸中央移动，等比缩小并转灰。'),
-      cue('原文渐隐为摘录',0,p.crossfade,'从起步起，文字边缩小、边转灰，末尾逐渐淡去。摘录和引号一起落定。')
+      cue('原文渐隐为摘录',0,p.crossfade,'从起步起，文字边缩小、边转灰，末尾逐渐淡去。'+
+        (photo?'到 '+secs(p.textFrame)+' 时，文字和引号的显示范围收至最终摘录框。':'摘录和引号一起落定。'))
     );
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
@@ -115,11 +132,11 @@
     const key=formatKey==='landscape'?'magic':formatKey+'-magic';
     scenes[key]={name:format.label+' · 神奇移动',format:formatKey,effect:'magic'};
     const timings={...doneTimes,keyboard:300,footer:400,hold:150,text:travelMs,crossfade:travelMs,
-      ...(format.photo?{photo:travelMs}:{})};
+      ...(format.photo?{photo:travelMs,textFrame:560}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
   scenes.stamp={name:'邮戳按钮收起'};
   const stampTimes={press:110,hide:190,expand:420};
   flows.stamp={...stampFlow(stampTimes),timings:stampTimes};
-  window.postcardMotion={scenes,flows,formats,sharedEase};
+  window.postcardMotion={scenes,flows,formats,sharedEase,quoteMark};
 })();
