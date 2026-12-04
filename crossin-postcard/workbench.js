@@ -6,7 +6,6 @@
   const seconds=ms=>(ms/1000).toFixed(2);
   function summary(key){
     const scene=scenes[key];
-    if(key==='stamp')return '邮戳按钮收起后，Send a card 和 Reply 同时展宽。';
     if(scene.format==='portrait')return '文字围绕字迹中心等比缩小，沿右上方向移入照片旁的摘录位置。';
     if(scene.format==='text')return '下方通栏原文向上收拢，在信纸中央变成灰色摘录。';
     return '原信缩小并逐渐转灰，连续移动到照片右下方的摘录位置。';
@@ -16,11 +15,11 @@
   }
   function urlScene(){
     const query=new URL(location.href).searchParams;
-    if(query.get('flow')==='stamp')return 'stamp';
     switch(query.get('format')){
       case '2x3': return 'portrait-magic';
       case 'text': return 'text-magic';
-      default: return 'magic';
+      case '4x3': return 'magic';
+      default: return 'portrait-magic';
     }
   }
   let active='',copyTimer;
@@ -52,17 +51,10 @@
   function refreshFacts(){
     const flow=flows[active], p=flow.timings;
     $('duration').textContent=duration(flow);
-    const isReply=active!=='stamp';
-    $('keyboard-fact').hidden=!isReply;
-    const hasTravel=Boolean(p.photo||p.text);
-    $('travel-fact').hidden=!hasTravel;
-    $('travel-value').textContent=hasTravel?seconds(p.photo??p.text)+' s':'';
-    $('shape-ease-label').textContent=isReply?'移动、缩放与转灰':'按钮曲线';
-    $('shape-ease-label').parentElement.hidden=isReply&&!hasTravel;
-    $('shape-ease').textContent=isReply?'缓入缓出 · (0.42, 0, 0.58, 1)':'(0.22, 0.72, 0.20, 1)';
-    if(isReply){
-      $('keyboard-value').textContent=seconds(p.keyboard)+' s';
-    }
+    $('travel-value').textContent=seconds(p.text)+' s';
+    $('shape-ease-label').textContent='共同移动曲线';
+    $('shape-ease').textContent='缓入缓出 · (0.42, 0, 0.58, 1)';
+    $('keyboard-value').textContent=seconds(p.keyboard)+' s';
     $('phases').replaceChildren(...flow.groups.map(group=>makeGroup(active,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
   }
@@ -77,7 +69,7 @@
       const u=new URL(location.href);
       const scene=scenes[key];
       u.searchParams.delete('tab');
-      u.searchParams.set('flow',scene.effect||'stamp');
+      u.searchParams.set('flow',scene.effect);
       if(scene.format)u.searchParams.set('format',{portrait:'2x3',landscape:'4x3',text:'text'}[scene.format]);
       else u.searchParams.delete('format');
       history.replaceState(null,'',u);
@@ -89,7 +81,6 @@
   }
   for(const button of buttons)button.onclick=()=>openScene(button.dataset.scene);
   $('reply').addEventListener('click',()=>select(stage.replyVariant));
-  $('stamp').addEventListener('click',()=>select('stamp'));
   for(const id of ['reset','done','send','close','cancel','confirm'])$(id).addEventListener('click',clearCue);
   addEventListener('popstate',()=>openScene(urlScene(),false));
   $('copy-params').onclick=async()=>{

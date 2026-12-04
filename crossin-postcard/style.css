@@ -5,16 +5,16 @@
 .holder-header span{flex:1}
 .holder-avatar{width:40px;height:40px;border-radius:50%}
 .holder-stack{position:absolute;left:16.43px;top:149px;width:398px;height:562px;border-radius:4px;transform:rotate(-3deg);background:white url(assets/received-print.webp) center/100% 100%;box-shadow:0 0 30px rgb(0 0 0 / 15%)}
+.holder-stack::after{content:"";position:absolute;left:278px;top:310px;right:0;bottom:40px;background:white url(assets/incoming-stamp.webp) 38px 1px/66px 86px no-repeat}
 .holder-details{position:absolute;top:760px;left:0;width:430px;height:62px}
 #card{left:0;top:0;width:398px;height:562px;background:white;overflow:clip;transform:translate(16px,149px);transform-origin:0 0;margin:0;border-radius:4px;box-shadow:0 0 30px rgb(0 0 0 / 15%)}#device[data-raised] #card{box-shadow:0 4px 18px #2623180c}#card>*{position:absolute}#paper{left:0;top:0;width:398px;height:299px;background:url(assets/reply-paper.webp) center/cover;opacity:0}#photo{left:8px;top:12px;width:382px;height:287px;transform-origin:0 0;background:url(assets/liberty.jpg) center/cover}#postage-placeholder,#reply-postage,#empty{opacity:0}
 @property --card-scale{syntax:"<number>";inherits:true;initial-value:1}
-#circle{left:299.611px;top:332px;width:70.068px;height:69.394px;transform-origin:center;scale:calc(1 / var(--card-scale,1));mix-blend-mode:multiply}#postal,#reply-postage{left:278px;top:311px;width:112px;height:251px}#postage-placeholder{left:316px;top:311px;width:66px;height:86px}#location{left:8px;top:522px;width:382px;height:24px}#empty,#message{left:8px;top:311px}#empty{width:265px;height:207px;color:#a6a6a6;white-space:pre;font:400 20px/20px "Reenie Beanie",cursive;letter-spacing:.2px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:400 20px/20px "Reenie Beanie","Kaiti SC",cursive;letter-spacing:.2px;color:#133667;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}
+#postal,#reply-postage{left:316px;top:311px;width:66px;height:86px}#postage-placeholder{left:316px;top:311px;width:66px;height:86px}#location{left:8px;top:522px;width:382px;height:24px}#empty,#message{left:8px;top:311px}#empty{width:265px;height:207px;color:#a6a6a6;white-space:pre;font:400 20px/20px "Reenie Beanie",cursive;letter-spacing:.2px}#message{width:264px;height:207px;margin:0;padding:0;border:0;outline:0;resize:none;background:none;font:400 20px/20px "Reenie Beanie","Kaiti SC",cursive;letter-spacing:.2px;color:#133667;overflow:auto;visibility:hidden;caret-color:#213c61}#device.custom #empty{visibility:hidden}
 /* A Done timeline frame without a typed draft uses the Figma sample reply. */
 #device[data-composed]:not(.custom) #empty{width:262px;font-size:0;background:url(assets/letter-landscape.webp) left top/262px 207px no-repeat}#device.custom #message,#device.editing #message{visibility:visible}#device[data-font="1"] #message{font-family:"Special Elite",ui-monospace,monospace;font-size:17px}#device[data-font="2"] #message{font-family:system-ui,sans-serif;font-size:17px}
-#actions{left:0;top:801px;width:430px;height:107px}#actions>button,#new-card{position:absolute;top:25px;height:56px}#new-card{left:20px;width:175px}#reply{left:207px;width:111px}#stamp{left:330px;width:80px}#new-card img,#reply img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:26px}#new-card img{width:127px}#reply img{width:77px}
-/* Each Figma button outline morphs as one path. Its handwritten label stays centred. */
+#actions{left:0;top:801px;width:430px;height:107px}#actions>button,#new-card{position:absolute;top:25px;height:56px}#new-card{left:20px;width:237px}#reply{left:269px;width:141px}#new-card img,#reply img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:26px}#new-card img{width:127px}#reply img{width:77px}
+/* The two-button state uses the expanded outlines from the original artwork. */
 .button-outline{position:absolute;left:-4px;top:-6px;display:block;overflow:visible;pointer-events:none;fill:#000}
-#stamp:before{content:"";position:absolute;inset:-6px -4px;background:url(assets/stamp-button.webp) center/100% 100% no-repeat;pointer-events:none}
 
 /* One paint surface covers the status/toolbar join at fractional device scales. */
 #reply-chrome{left:0;top:0;width:430px;opacity:0;pointer-events:none;background:linear-gradient(to bottom,#f8f8f8 0 67.00032px,rgb(248 248 248 / .8) 95.31392px,rgb(248 248 248 / 0) 118px)}
@@ -33,15 +33,16 @@
 #device.native-keyboard #keyboard{visibility:hidden}
 
 #moving-copy{isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
-#quote,#excerpt,#morph-excerpt{position:absolute;left:0;top:0;transform-origin:0 0}
-/* The lower lines lose ink first as the entire letter fades into its excerpt. */
-#quote{mask:linear-gradient(to bottom,#000 40%,transparent 85%) 0 0/100% 250% no-repeat}
-#quote::before{content:"";position:absolute;inset:0;background:currentColor;mask:var(--letter-image) center/100% 100% no-repeat}
+#ink-scale,#ink-box,#quote,#excerpt,#quote-marks{position:absolute;top:0;left:0;transform-origin:0 0}
+.ink-clip{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+#quote span,#excerpt span{position:absolute;inset:0;background:currentColor;mix-blend-mode:plus-lighter;mask:var(--ink-image) left top/100% 100% no-repeat}
+#quote{--ink-image:var(--letter-image)}
+#excerpt{--ink-image:var(--excerpt-image)}
+.lead{clip-path:polygon(0 0,var(--prefix-w) 0,var(--prefix-w) var(--prefix-h),0 var(--prefix-h))}
+.tail{clip-path:polygon(var(--prefix-w) 0,100% 0,100% 100%,0 100%,0 var(--prefix-h),var(--prefix-w) var(--prefix-h))}
 #device[data-format=landscape]{--letter-image:url(assets/letter-landscape.webp)}
 #device[data-format=portrait]{--letter-image:url(assets/letter-portrait.webp)}
 #device[data-format=text]{--letter-image:url(assets/letter-text-wide.webp)}
-#excerpt{mix-blend-mode:plus-lighter;pointer-events:none;opacity:0}
-#morph-excerpt{width:100%;height:100%;background:currentColor;mask:var(--excerpt-image) center/100% 100% no-repeat}
 #quote-open,#quote-close{position:absolute;width:7px;height:6px;background:currentColor}
 #quote-open{mask:url(assets/quote-open.svg) center/contain no-repeat}
 #quote-close{mask:url(assets/quote-close.svg) center/contain no-repeat}
@@ -52,7 +53,6 @@ html,body{background:#f3f3ef;color:var(--ink)}
 .catalog{padding:26px 12px;border-right:1px solid var(--line)}
 .catalog h2{font-size:19px;letter-spacing:-.02em;margin:0 8px 28px}
 .choices{display:grid;gap:3px}
-.choices + .choices{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
 .choices h3{margin:0 8px 7px;font-size:13px;font-weight:600;color:var(--muted)}
 .scene{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:6px 8px;border-radius:8px;color:var(--ink);font-size:15px;text-align:left;white-space:nowrap}
 .scene:hover,.cue:hover{background:#f5f7f3}
@@ -63,7 +63,6 @@ html,body{background:#f3f3ef;color:var(--ink)}
 .thumb-portrait::before{width:16px;height:24px}
 .thumb-landscape::before{width:24px;height:18px}
 .thumb-text::before{width:21px;height:15px;background:linear-gradient(currentColor,currentColor) left top/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) left center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) left bottom/65% 1.5px no-repeat;opacity:.7}
-.thumb-stamp::before{width:24px;height:24px;background-image:url(assets/circle.png);background-size:contain}
 .stage-column{min-width:0;min-height:0;position:relative;container:stage / inline-size;background:#f3f3ef}
 #viewport{position:absolute;inset:6px 0;min-height:0}
 #device{border-radius:26px;box-shadow:0 8px 40px #20221c1a,0 0 0 1px #20221c0e}
@@ -99,14 +98,12 @@ html,body{background:#f3f3ef;color:var(--ink)}
   .choices{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 3px}
   .choices h3{grid-column:1/-1;grid-row:1;margin:0 7px;font-size:12px}
   .choices .scene{grid-row:2;justify-content:center;min-height:44px;padding:4px 9px;font-size:14px}
-  .choices + .choices{grid-template-columns:auto;margin:0;padding:0 0 0 16px;border:0;border-left:1px solid var(--line)}
   .scene[aria-pressed=true]{box-shadow:inset 0 -2px #55745c}
   .stage-column,.parameters{height:calc(100dvh - var(--catalog-height))}
 }
 @media(max-width:620px){
   .workbench{display:flex;flex-direction:column}
-  .catalog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:3px 8px}
-  .choices + .choices{padding-left:6px}
+  .catalog{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:3px 8px}
   .choices .scene{padding:4px 3px;font-size:13px}
   .scene-thumb{display:none}
   .stage-column{height:calc(100svh - var(--catalog-height));min-height:350px}

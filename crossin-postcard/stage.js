@@ -10,13 +10,16 @@
     const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
     $('photo').hidden=!photo;
     if(photo){pos($('photo'),photo.x,photo.y);box($('photo'),photo.w,photo.h);}
-    pos($('postal'),278,postalY);
-    pos($('circle'),299.611,postalY+21);
+    pos($('postal'),316,postalY);
     const excerptScale=excerpt.size/20;
-    pos($('quote'),-letter.anchor[0],-letter.anchor[1]);
-    pos($('excerpt'),-excerpt.anchor[0]/excerptScale,-excerpt.anchor[1]/excerptScale);
     box($('quote'),letter.w,letter.h);
     box($('excerpt'),excerpt.w,excerpt.h);
+    const prefixHeight=21;
+    for(const [id,k] of [['quote',1],['excerpt',excerptScale]]){
+      $(id).style.setProperty('--prefix-w',format.prefixWidth*k+'px');
+      $(id).style.setProperty('--prefix-h',prefixHeight*k+'px');
+    }
+    $('quote-marks').style.transform='scale('+(1/excerptScale)+')';
     pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
     pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
@@ -24,11 +27,11 @@
   }
   applyFormat('magic');
   let replyVariant='magic';
-  let replyFlow=flows.magic, stampFlow=flows.stamp;
+  let replyFlow=flows.magic;
   let {editAt,endAt}=replyFlow;
   phone.dataset.replyVariant=replyVariant;
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let view='letter', stamped=false, frame=0, replyTime=0;
+  let view='letter', frame=0, replyTime=0;
   let layout='letters', uppercase=false;
 
   function size(){
@@ -73,10 +76,9 @@
       }
     };
   }
-  let buttonTimeline=createTimeline(stampFlow.tracks);
   let replyTimeline=createTimeline(replyFlow.tracks);
   function setReplyVariant(key){
-    if(key==='stamp' || !flows[key] || flows[key]===replyFlow)return;
+    if(!flows[key] || flows[key]===replyFlow)return;
     replyTimeline.dispose();
     replyVariant=key;
     phone.dataset.replyVariant=key;
@@ -85,27 +87,6 @@
     ({editAt,endAt}=replyFlow);
     replyTime=view==='preview'?endAt:view==='editing'?editAt:0;
     replyTimeline=createTimeline(replyFlow.tracks);
-  }
-  const outlines=[...$('actions').querySelectorAll('.button-outline')];
-  for(const svg of outlines){
-    svg.pauseAnimations();
-    svg.setCurrentTime(0);
-    const path=svg.querySelector('path');
-    const timing=stampFlow.tracks.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
-    const morph=document.createElementNS(svg.namespaceURI,'animate');
-    morph.setAttribute('attributeName','d');
-    morph.setAttribute('values',path.getAttribute('d')+';'+path.dataset.expanded);
-    morph.setAttribute('begin',timing.start+'ms');
-    morph.setAttribute('dur',timing.duration+'ms');
-    morph.setAttribute('calcMode','spline');
-    morph.setAttribute('keyTimes','0;1');
-    morph.setAttribute('keySplines',timing.easing.slice('cubic-bezier('.length,-1).replaceAll(',',' '));
-    morph.setAttribute('fill','freeze');
-    path.append(morph);
-  }
-  function renderStamp(time){
-    buttonTimeline.seek(time);
-    for(const svg of outlines)svg.setCurrentTime(time/1000);
   }
   function seekReply(time){
     replyTime=time;
@@ -130,7 +111,6 @@
     const editing=view==='editing';
     phone.classList.toggle('editing',editing);
     $('veil').hidden=view!=='discard';
-    setActive('stamp',view==='letter' && !stamped);
     setActive('reply',view==='letter');
     setActive('close',editing || view==='preview');
     setActive('send',view==='preview');
@@ -156,12 +136,11 @@
     phone.dataset.font=String(index);
     [...$('fonts').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   }
-  function returnToLetter(clearStamp){
+  function returnToLetter(){
     cancelAnimationFrame(frame);field.blur();field.value='';
-    if(clearStamp)stamped=false;
     setReplyVariant(replyVariant);
     layout='letters';uppercase=false;setFont(0);keys();
-    renderStamp(stamped?stampFlow.endAt:0);seekReply(0);setView('letter');
+    seekReply(0);setView('letter');
   }
   function openEditor(){
     setReplyVariant(replyVariant);
@@ -172,10 +151,6 @@
     });
   }
   $('reply').onclick=openEditor;
-  $('stamp').onclick=()=>{
-    setView('stamping');
-    animate(renderStamp,0,stampFlow.endAt,()=>{stamped=true;setView('letter');});
-  };
   $('done').onclick=()=>{
     if(view!=='editing' || !field.value.trim())return;
     finishReply();
@@ -185,21 +160,21 @@
     field.blur();setView('finishing');
     animate(seekReply,editAt,endAt,()=>setView('preview'));
   }
-  $('send').onclick=()=>returnToLetter(false);
-  $('reset').onclick=()=>returnToLetter(true);
+  $('send').onclick=()=>returnToLetter();
+  $('reset').onclick=()=>returnToLetter();
 
   function back(){
     if(view==='discard'){cancelDiscard();return;}
     if(view==='preview'){openEditor();return;}
     if(view!=='editing')return;
-    if(!field.value.trim()){returnToLetter(false);return;}
+    if(!field.value.trim()){returnToLetter();return;}
     setReplyVariant(replyVariant);field.blur();seekReply(editAt+replyFlow.centerEnd);setView('discard');$('cancel').focus();
   }
   function cancelDiscard(){
     seekReply(editAt);setView('editing');field.focus({preventScroll:true});
   }
   $('close').onclick=back;
-  $('confirm').onclick=()=>returnToLetter(false);
+  $('confirm').onclick=()=>returnToLetter();
   $('cancel').onclick=cancelDiscard;
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();back();}
@@ -250,15 +225,7 @@
   function inspect(scene,time){
     cancelAnimationFrame(frame);
     field.blur();
-    if(scene==='stamp'){
-      seekReply(0);
-      stamped=time===stampFlow.endAt;
-      renderStamp(time);
-      setView(stamped || time===0?'letter':'inspection');
-      return;
-    }
     setReplyVariant(scene);
-    renderStamp(stamped?stampFlow.endAt:0);
     seekReply(time);
     if(time===editAt)setView('editing');
     else if(time===endAt)setView('preview');
@@ -276,14 +243,10 @@
       }
       seekReply(0);
       setView('letter');
-      if(scene==='stamp'){
-        stamped=false;renderStamp(0);$('stamp').click();
-      }else{
-        renderStamp(stamped?stampFlow.endAt:0);openEditor();
-      }
+      openEditor();
     },
     get replyVariant(){return replyVariant;},
-    reset(key){setReplyVariant(key);returnToLetter(true);}
+    reset(key){setReplyVariant(key);returnToLetter();}
   };
-  returnToLetter(true);
+  returnToLetter();
 })();
