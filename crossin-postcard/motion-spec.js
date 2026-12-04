@@ -1,6 +1,6 @@
 (() => {
   const ease='cubic-bezier(.22,.72,.2,1)';
-  const defaultTravelCurve='strong-ease-in-out';
+  const defaultTravelCurve='ease-in-out';
   const travelMs=700;
   const travelCurves={
     'ease-in-out':{label:'缓入缓出',points:[0.42,0,0.58,1]},
@@ -164,6 +164,7 @@
   const storageKey='crossin.motion.durations.v1';
   let saved;
   try{saved=JSON.parse(localStorage.getItem(storageKey));}catch{}
+  const savedDefaultCurve=saved?.defaultTravelCurve??'strong-ease-in-out';
   // The previous public workbench saved a full snapshot even for untouched scenes.
   // Let its stock linked movement pick up this release's defaults; keep custom timings.
   for(const [scene,spec] of Object.entries(scenes)){
@@ -174,10 +175,13 @@
       for(const k of spec.travelKeys)delete prior[k];
       if(scene==='magic' && prior.crossfade===300 && prior.rules?.blendFollowsText!==false)delete prior.crossfade;
     }
+    // A full snapshot includes inherited curves as well as overrides.
+    if(prior?.rules?.travelCurve===savedDefaultCurve)delete prior.rules.travelCurve;
     configure(scene,prior,prior?.rules);
   }
   function save(){
-    try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.entries(flows).map(([k,v])=>[k,{...v.timings,rules:v.rules}]))));}catch{}
+    const snapshot=Object.fromEntries(Object.entries(flows).map(([k,v])=>[k,{...v.timings,rules:v.rules}]));
+    try{localStorage.setItem(storageKey,JSON.stringify({...snapshot,defaultTravelCurve}));}catch{}
   }
   window.postcardMotion={scenes,flows,configure,save,blendFraction,travelCurves,defaultTravelCurve};
 })();
