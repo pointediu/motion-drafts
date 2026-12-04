@@ -10,7 +10,7 @@
     const box=(el,w,h)=>Object.assign(el.style,{width:w+'px',height:h+'px'});
     $('photo').hidden=!photo;
     if(photo){pos($('photo'),photo.x,photo.y);box($('photo'),photo.w,photo.h);}
-    pos($('postal'),316,postalY);
+    pos($('postal'),278,postalY);
     const excerptScale=excerpt.size/20;
     box($('quote'),letter.w,letter.h);
     box($('excerpt'),excerpt.w,excerpt.h);
@@ -19,7 +19,6 @@
       $(id).style.setProperty('--prefix-w',format.prefixWidth*k+'px');
       $(id).style.setProperty('--prefix-h',prefixHeight*k+'px');
     }
-    $('quote-marks').style.transform='scale('+(1/excerptScale)+')';
     pos($('quote-open'),open[0]-excerpt.x,open[1]-excerpt.y);
     pos($('quote-close'),close[0]-excerpt.x,close[1]-excerpt.y);
     phone.style.setProperty('--excerpt-image','url("assets/quote-'+scene.format+'.webp")');
@@ -27,6 +26,8 @@
   }
   applyFormat('magic');
   let replyVariant='magic';
+  let selectedScene='magic',stampTime=0;
+  const stampFlow=flows.stamp;
   let replyFlow=flows.magic;
   let {editAt,endAt}=replyFlow;
   phone.dataset.replyVariant=replyVariant;
@@ -76,8 +77,11 @@
       }
     };
   }
+  const buttonTimeline=createTimeline(stampFlow.tracks);
   let replyTimeline=createTimeline(replyFlow.tracks);
   function setReplyVariant(key){
+    // The postmark example in Figma always uses the landscape postcard.
+    if(key==='stamp')key='magic';
     if(!flows[key] || flows[key]===replyFlow)return;
     replyTimeline.dispose();
     replyVariant=key;
@@ -87,6 +91,29 @@
     ({editAt,endAt}=replyFlow);
     replyTime=view==='preview'?endAt:view==='editing'?editAt:0;
     replyTimeline=createTimeline(replyFlow.tracks);
+  }
+  const outlines=[...$('actions').querySelectorAll('.button-outline')];
+  for(const svg of outlines){
+    svg.pauseAnimations();
+    svg.setCurrentTime(0);
+    const path=svg.querySelector('path');
+    const timing=stampFlow.tracks.find(t=>t.selector==='#'+svg.parentElement.id && 'width' in t.to);
+    const morph=document.createElementNS(svg.namespaceURI,'animate');
+    morph.setAttribute('attributeName','d');
+    morph.setAttribute('values',path.getAttribute('d')+';'+path.dataset.expanded);
+    morph.setAttribute('begin',timing.start+'ms');
+    morph.setAttribute('dur',timing.duration+'ms');
+    morph.setAttribute('calcMode','spline');
+    morph.setAttribute('keyTimes','0;1');
+    morph.setAttribute('keySplines',timing.easing.slice('cubic-bezier('.length,-1).replaceAll(',',' '));
+    morph.setAttribute('fill','freeze');
+    path.append(morph);
+  }
+  function renderStamp(time){
+    stampTime=time;
+    $('stamp').hidden=time>=stampFlow.timings.press+stampFlow.timings.hide;
+    buttonTimeline.seek(time);
+    for(const svg of outlines)svg.setCurrentTime(time/1000);
   }
   function seekReply(time){
     replyTime=time;
@@ -111,6 +138,7 @@
     const editing=view==='editing';
     phone.classList.toggle('editing',editing);
     $('veil').hidden=view!=='discard';
+    setActive('stamp',view==='letter' && selectedScene==='stamp' && stampTime===0);
     setActive('reply',view==='letter');
     setActive('close',editing || view==='preview');
     setActive('send',view==='preview');
@@ -140,9 +168,11 @@
     cancelAnimationFrame(frame);field.blur();field.value='';
     setReplyVariant(replyVariant);
     layout='letters';uppercase=false;setFont(0);keys();
+    renderStamp(selectedScene==='stamp'?0:stampFlow.endAt);
     seekReply(0);setView('letter');
   }
   function openEditor(){
+    selectedScene=replyVariant;
     setReplyVariant(replyVariant);
     setView('opening');
     animate(seekReply,replyTime,editAt,()=>{
@@ -151,6 +181,11 @@
     });
   }
   $('reply').onclick=openEditor;
+  $('stamp').onclick=()=>{
+    if(view!=='letter' || selectedScene!=='stamp' || stampTime!==0)return;
+    setView('stamping');
+    animate(renderStamp,0,stampFlow.endAt,()=>setView('letter'));
+  };
   $('done').onclick=()=>{
     if(view!=='editing' || !field.value.trim())return;
     finishReply();
@@ -225,6 +260,13 @@
   function inspect(scene,time){
     cancelAnimationFrame(frame);
     field.blur();
+    selectedScene=scene;
+    if(scene==='stamp'){
+      seekReply(0);renderStamp(time);
+      setView(time===0 || time===stampFlow.endAt?'letter':'inspection');
+      return;
+    }
+    renderStamp(stampFlow.endAt);
     setReplyVariant(scene);
     seekReply(time);
     if(time===editAt)setView('editing');
@@ -237,6 +279,9 @@
     preview(scene,trigger){
       cancelAnimationFrame(frame);
       field.blur();
+      selectedScene=scene;
+      if(scene==='stamp'){returnToLetter();$('stamp').click();return;}
+      renderStamp(stampFlow.endAt);
       setReplyVariant(scene);
       if(trigger==='done'){
         seekReply(editAt);finishReply();return;
@@ -246,7 +291,7 @@
       openEditor();
     },
     get replyVariant(){return replyVariant;},
-    reset(key){setReplyVariant(key);returnToLetter();}
+    reset(key){selectedScene=key;setReplyVariant(key);returnToLetter();}
   };
   returnToLetter();
 })();

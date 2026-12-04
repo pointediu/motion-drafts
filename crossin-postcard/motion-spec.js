@@ -1,7 +1,7 @@
 (() => {
   const ease='cubic-bezier(.22,.72,.2,1)';
   const travelMs=700;
-  const sharedEase='cubic-bezier(0.42, 0, 0.58, 1)';
+  const inkEase='linear';
   const keyboardEase='cubic-bezier(.28,0,.24,1)';
   const track=(selector,start,duration,from,to,easing=ease)=>({selector,start,duration,from,to,easing});
   const fade=(selector,start,duration,from,to)=>track(selector,start,duration,{opacity:from},{opacity:to},'linear');
@@ -15,10 +15,10 @@
   // Anchors are local points. For each text block they are alpha-weighted ink
   // centers from the source and excerpt masks, so shortening the copy cannot pull it sideways.
   const formats={
-    landscape:{label:'4:3 横图', photo:{x:8,y:12,w:382,h:287,endY:59,endW:241},
+    landscape:{label:'横版图片', photo:{x:8,y:12,w:382,h:287,endY:59,endW:241},
       letter:{x:8,y:311,w:262,h:207,anchor:[119.154,106.095]},excerpt:{x:263,y:199,w:123,h:41,size:14,anchor:[56.752,22.149]},
       prefixWidth:152,open:[255,194],close:[384,227],postalY:311},
-    portrait:{label:'2:3 竖图', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
+    portrait:{label:'竖版图片', photo:{x:8,y:12,w:258,h:344,endY:28,endW:182},
       letter:{x:8,y:364,w:382,h:154,anchor:[177.761,71.111]},
       excerpt:{x:204,y:230,w:182,h:41,size:14,anchor:[86.975,21.785]},
       prefixWidth:252,open:[196,225],close:[386,256],postalY:12},
@@ -28,34 +28,51 @@
   const doneTimes={dismiss:450,center:820,postage:320,postageHold:160,turn:1000,send:630};
   const scenes={},flows={};
 
+  function stampFlow(p){
+    const expandAt=p.press+p.hide,endAt=expandAt+p.expand;
+    const tracks=[
+      track('#stamp',0,p.press,{transform:'scale(1)'},{transform:'scale(.92)'}),
+      track('#stamp',p.press,p.hide,{transform:'scale(.92)'},{transform:'scale(.7)'}),
+      track('#stamp',p.press,p.hide,{opacity:1,visibility:'visible'},{opacity:0,visibility:'hidden'},'linear'),
+      track('#new-card',expandAt,p.expand,{width:'175px'},{width:'237px'}),
+      track('#reply',expandAt,p.expand,{left:'207px',width:'111px'},{left:'269px',width:'141px'})
+    ];
+    return {tracks,endAt,groups:[{trigger:'点击邮戳按钮',offset:0,notes:[
+      ['先收起，再展宽','按下后收起邮戳按钮。到 '+secs(expandAt)+' 它完全消失，剩余两个按钮才同步展宽，用时 '+secs(p.expand)+'。']
+    ],cues:[
+      cue('按钮按下',0,p.press,'按压时缩至 92%。'),cue('邮戳按钮收起',p.press,expandAt,'缩小并淡出邮戳按钮。'),
+      cue('两个按钮展宽',expandAt,endAt,'两个按钮同步展宽，间距保持 12 pt。')
+    ]}]};
+  }
+
+  // A quadratic start joins a constant-speed finish with the same velocity.
+  const rampFraction=.3;
+  const rampDistance=rampFraction/(2-rampFraction);
+  const rampEase='cubic-bezier(.333333333,0,.666666667,.333333333)';
+  function travel(selector,duration,x1,y1,x2,y2,endScale=1){
+    const rampMs=Math.round(duration*rampFraction);
+    const pose=t=>moveAndScale(x1+(x2-x1)*t,y1+(y2-y1)*t,1+(endScale-1)*t);
+    const join=pose(rampDistance);
+    return [track(selector,0,rampMs,pose(0),join,rampEase),
+      track(selector,rampMs,duration-rampMs,join,pose(1),'linear')];
+  }
+
   function inkTracks(format,p){
     const {letter,excerpt}=format;
     const endScale=excerpt.size/20;
-    const midScale=(1+endScale)/2;
     const scale=k=>({transform:'scale('+k+')'});
-    const box=(w,h,x,y)=>({width:w+'px',height:h+'px',transform:'translate('+(-x)+'px,'+(-y)+'px)'});
-    const endW=excerpt.w/endScale,endH=excerpt.h/endScale;
-    const [sourceX,sourceY]=letter.anchor;
-    const endX=excerpt.anchor[0]/endScale,endY=excerpt.anchor[1]/endScale;
-    const initial=box(letter.w,letter.h,sourceX,sourceY);
-    const middle=box((letter.w+endW)/2,(letter.h+endH)/2,(sourceX+endX)/2,(sourceY+endY)/2);
-    const final=box(endW,endH,endX,endY);
-    // Split the shared curve at the midpoint, preserving velocity at the join.
-    const first='cubic-bezier(.42,0,.71,.5)',last='cubic-bezier(.29,.30,.58,1)';
-    const half=p.text/2,finish=p.inkSettled-half;
+    const anchor=layout=>moveAndScale(layout.x+layout.anchor[0],layout.y+layout.anchor[1],1);
+    // The clip is in card coordinates so scaling the glyphs cannot accelerate its edges.
+    const box=layout=>({width:layout.w+'px',height:layout.h+'px',
+      transform:'translate('+(-layout.anchor[0])+'px,'+(-layout.anchor[1])+'px)'});
     return [
       track('#moving-copy',0,p.text,
-        {...moveAndScale(letter.x+sourceX,letter.y+sourceY,1),color:'#133667'},
-        {...moveAndScale(excerpt.x+excerpt.anchor[0],excerpt.y+excerpt.anchor[1],1),color:'#a6a6a6'},sharedEase),
-      track('#ink-scale',0,half,scale(1),scale(midScale),first),
-      track('#ink-scale',half,finish,scale(midScale),scale(endScale),last),
-      track('#ink-box',0,half,initial,middle,first),
-      track('#ink-box',half,finish,middle,final,last),
-      track('#letter-tail',0,232,{opacity:1},{opacity:0},sharedEase),
-      track('#excerpt-tail',58,232,{opacity:0},{opacity:1},sharedEase),
-      // Both first-line masks share a baseline and retain their combined ink weight.
-      track('#letter-lead',0,p.inkSettled,{opacity:1},{opacity:0},sharedEase),
-      track('#excerpt-lead',0,p.inkSettled,{opacity:0},{opacity:1},sharedEase),
+        {...anchor(letter),color:'#133667'},{...anchor(excerpt),color:'#a6a6a6'},inkEase),
+      track('#ink-scale',0,p.inkSettled,scale(1),scale(endScale),inkEase),
+      track('#ink-box',0,p.inkSettled,box(letter),box(excerpt),inkEase),
+      track('#quote-marks',0,p.inkSettled,scale(1/endScale),scale(1),inkEase),
+      fade('#letter-tail',0,232,1,0),fade('#excerpt-tail',58,232,0,1),
+      fade('#letter-lead',0,p.inkSettled,1,0),fade('#excerpt-lead',0,p.inkSettled,0,1),
       fade('#quote-open',438,165,0,1),fade('#quote-close',506,165,0,1)
     ];
   }
@@ -76,13 +93,12 @@
     ];
     const cues=[cue('原信邮票与按钮淡出',0,p.footer,'原信邮票和底部按钮同步淡出。')];
     if(photo){
-      tracks.push(track('#photo',0,p.photo,moveAndScale(0,0,1),
-        moveAndScale(0,photo.endY-photo.y,photo.endW/photo.w),sharedEase));
+      tracks.push(...travel('#photo',p.photo,0,0,0,photo.endY-photo.y,photo.endW/photo.w));
     }
     tracks.push(...inkTracks(format,p));
     cues.push(
-      cue('摘录收至最终大小',0,p.inkSettled,'保留开头笔迹，余文柔和淡去。后半程加快收拢，达到最终摘录尺寸。'),
-      cue(photo?'图文同步落定':'灰色摘录落定',0,p.text,photo?'照片与文字共用普通缓入缓出，文字以最终灰色落定。':'文字沿原路径移到信纸中央，以最终灰色落定。')
+      cue('摘录收至最终大小',0,p.inkSettled,'文字匀速缩小到最终摘录尺寸，原信末尾线性淡出。'),
+      cue(photo?'图文到位':'灰色摘录到位',0,p.text,'文字匀速移动并渐变为最终灰色。')
     );
     const untilArrival=(selector,ms)=>fade(selector,Math.max(0,arrival-ms),Math.min(ms,arrival),0,1);
     tracks.push(untilArrival('#postage-placeholder',270),untilArrival('#empty',240),
@@ -97,15 +113,15 @@
       fade('#postage-placeholder',editAt+centerEnd,Math.round(p.postage*180/320),1,0),
       track('#reply-postage',editAt+centerEnd,p.postage,{...y(-4),opacity:0},{...y(0),opacity:1}),
       track('#card',editAt+turnAt,p.turn,card(15,155),card(44.1,144,.9068,2)),
-      fade('#nav-edit',editAt+turnAt,Math.round(p.turn*.4),1,0),fade('#nav-back',editAt+turnAt,Math.round(p.turn*.4),0,1),
+      fade('#nav-edit',editAt+turnAt,Math.round(p.turn*.4),1,0),
       track('#send-area',editAt+sendAt,p.send,y(110),y(0)),fade('#send-area',editAt+sendAt,Math.round(p.send*320/630),0,1));
-    cues.push(cue('落定停留',settledAt,keyboardAt,'图文显全后停留，再升起键盘。'),
+    cues.push(cue('落定停留',settledAt,keyboardAt,'灰色摘录停留 '+secs(p.hold)+'。'),
       cue('键盘与卡片上移',keyboardAt,editAt,'键盘、字体栏和卡片同步上移。'));
     return {tracks,editAt,centerEnd,settledAt,keyboardAt,endAt:editAt+doneEnd,groups:[
       {trigger:'点击 Reply',offset:0,cues,notes:[
         ['同步淡出','原信邮票和底部按钮同时开始、同时消失，共用 '+secs(p.footer)+'。'],
         ['摘录显现','摘录在 '+secs(p.inkSettled)+' 收至最终大小，位移和墨色在 '+secs(p.text)+' 同时落定。'],
-        ['再升键盘','图文落定后停留 '+secs(p.hold)+'。键盘、字体栏和卡片在 '+secs(keyboardAt)+' 同时开始上移，用时 '+secs(p.keyboard)+'。']
+        ['停留后升起键盘','落定后停留 '+secs(p.hold)+'。键盘和卡片从 '+secs(keyboardAt)+' 开始同步上移，用时 '+secs(p.keyboard)+'。']
       ]},
       {trigger:'点击 Done',offset:editAt,notes:[
         ['先回中，再贴票','键盘收起和卡片回中同时开始。点击后 '+secs(centerEnd)+' 两者都结束，开始贴邮票。'],
@@ -126,5 +142,8 @@
       ...(format.photo?{photo:travelMs}:{})};
     flows[key]={...replyFlow(format,timings),timings};
   }
-  window.postcardMotion={scenes,flows,formats,sharedEase};
+  scenes.stamp={name:'邮戳消失'};
+  const stampTimes={press:110,hide:190,expand:420};
+  flows.stamp={...stampFlow(stampTimes),timings:stampTimes};
+  window.postcardMotion={scenes,flows,formats,inkEase,photoEasing:{rampFraction,rampDistance,rampEase,finishEasing:"linear"}};
 })();

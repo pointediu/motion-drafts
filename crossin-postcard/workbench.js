@@ -6,15 +6,17 @@
   const seconds=ms=>(ms/1000).toFixed(2);
   function summary(key){
     const scene=scenes[key];
-    if(scene.format==='portrait')return '文字围绕字迹中心等比缩小，沿右上方向移入照片旁的摘录位置。';
-    if(scene.format==='text')return '下方通栏原文向上收拢，在信纸中央变成灰色摘录。';
-    return '原信缩小并逐渐转灰，连续移动到照片右下方的摘录位置。';
+    if(key==='stamp')return '点原型右下角的邮戳按钮。邮戳淡出后，Send a card 和 Reply 同时展宽。';
+    if(scene.format==='portrait')return '点 Reply。竖图收至 182 × 243 pt，原文缩成灰色摘录，与照片底边对齐。';
+    if(scene.format==='text')return '点 Reply。下方通栏原文向上移动，在信纸上半部居中落定为灰色摘录。';
+    return '点 Reply。横图收至 241 × 181 pt，原文缩成灰色摘录，落在照片右侧。';
   }
   function duration(flow){
     return flow.editAt===undefined?seconds(flow.endAt)+' s':seconds(flow.editAt)+' s + '+seconds(flow.endAt-flow.editAt)+' s';
   }
   function urlScene(){
     const query=new URL(location.href).searchParams;
+    if(query.get('flow')==='stamp')return 'stamp';
     switch(query.get('format')){
       case '2x3': return 'portrait-magic';
       case 'text': return 'text-magic';
@@ -51,10 +53,15 @@
   function refreshFacts(){
     const flow=flows[active], p=flow.timings;
     $('duration').textContent=duration(flow);
-    $('travel-value').textContent=seconds(p.text)+' s';
-    $('shape-ease-label').textContent='共同移动曲线';
-    $('shape-ease').textContent='缓入缓出 · (0.42, 0, 0.58, 1)';
-    $('keyboard-value').textContent=seconds(p.keyboard)+' s';
+    const isReply=active!=='stamp';
+    $('travel-fact').hidden=!isReply;
+    $('keyboard-fact').hidden=!isReply;
+    $('shape-ease-label').textContent=isReply?'移动节奏':'按钮展宽曲线';
+    $('shape-ease').textContent=isReply?(p.photo?'文字匀速 / 照片缓入后匀速':'文字匀速'):'(0.22, 0.72, 0.20, 1)';
+    if(isReply){
+      $('travel-value').textContent=seconds(p.text)+' s';
+      $('keyboard-value').textContent=seconds(p.keyboard)+' s';
+    }
     $('phases').replaceChildren(...flow.groups.map(group=>makeGroup(active,group)));
     clearTimeout(copyTimer);$('copy-params').textContent='复制 JSON';
   }
@@ -69,7 +76,7 @@
       const u=new URL(location.href);
       const scene=scenes[key];
       u.searchParams.delete('tab');
-      u.searchParams.set('flow',scene.effect);
+      u.searchParams.set('flow',scene.effect||'stamp');
       if(scene.format)u.searchParams.set('format',{portrait:'2x3',landscape:'4x3',text:'text'}[scene.format]);
       else u.searchParams.delete('format');
       history.replaceState(null,'',u);
@@ -80,6 +87,7 @@
     select(key,updateURL);
   }
   for(const button of buttons)button.onclick=()=>openScene(button.dataset.scene);
+  $('stamp').addEventListener('click',clearCue);
   $('reply').addEventListener('click',()=>select(stage.replyVariant));
   for(const id of ['reset','done','send','close','cancel','confirm'])$(id).addEventListener('click',clearCue);
   addEventListener('popstate',()=>openScene(urlScene(),false));
@@ -94,7 +102,7 @@
     });
     const layout=spec.format?motion.formats[spec.format]:undefined;
     const json=JSON.stringify({name:spec.name,canvas:{width:430,height:932,unit:'pt'},timeUnit:'ms',
-      layout,timings:timeline.timings,travelEasing:layout?motion.sharedEase:undefined,inkEasing:layout?motion.sharedEase:undefined,groups},null,2);
+      layout,timings:timeline.timings,travelEasing:layout?{text:motion.inkEase,photo:layout.photo?motion.photoEasing:undefined}:undefined,inkEasing:layout?motion.inkEase:undefined,groups},null,2);
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(json);
       else{
