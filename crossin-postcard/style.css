@@ -32,8 +32,7 @@
 
 #device.native-keyboard #keyboard{visibility:hidden}
 
-#copy-window{inset:0;pointer-events:none}
-#moving-copy{position:absolute;isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
+#moving-copy{isolation:isolate;top:0;left:0;transform-origin:0 0;color:#133667;pointer-events:none}
 #quote,#excerpt,#morph-excerpt{position:absolute;left:0;top:0;transform-origin:0 0}
 /* The lower lines lose ink first as the entire letter fades into its excerpt. */
 #quote{mask:linear-gradient(to bottom,#000 40%,transparent 85%) 0 0/100% 250% no-repeat}
@@ -43,7 +42,7 @@
 #device[data-format=text]{--letter-image:url(assets/letter-text-wide.webp)}
 #excerpt{mix-blend-mode:plus-lighter;pointer-events:none;opacity:0}
 #morph-excerpt{width:100%;height:100%;background:currentColor;mask:var(--excerpt-image) center/100% 100% no-repeat}
-#quote-open,#quote-close{position:absolute;background:currentColor}
+#quote-open,#quote-close{position:absolute;width:7px;height:6px;background:currentColor}
 #quote-open{mask:url(assets/quote-open.svg) center/contain no-repeat}
 #quote-close{mask:url(assets/quote-close.svg) center/contain no-repeat}
 :root{--line:#dfe0d9;--muted:#63695f;--soft:#e8eee8;--ink:#20221e}
