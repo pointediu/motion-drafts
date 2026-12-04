@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=motion25"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f3ef"><title>Crossin · 明信片动效交付</title><link rel="stylesheet" href="style.css?v=catalog26"></head>
 <body>
 <div class="workbench">
   <nav class="catalog" aria-label="动效目录">
     <h2>动效目录</h2>
     <section class="choices" aria-labelledby="magic-title">
-      <h3 id="magic-title">神奇移动</h3>
-      <button type="button" class="scene" data-scene="portrait-magic" aria-label="2:3 竖图 · 神奇移动" aria-pressed="false">2:3 竖图</button>
-      <button type="button" class="scene" data-scene="magic" aria-label="4:3 横图 · 神奇移动" aria-pressed="true">4:3 横图</button>
-      <button type="button" class="scene" data-scene="text-magic" aria-label="纯文字 · 神奇移动" aria-pressed="false">纯文字</button>
+      <h3 id="magic-title">回信 · 神奇移动</h3>
+      <button type="button" class="scene" data-scene="portrait-magic" aria-pressed="false">
+        <span class="scene-thumb thumb-portrait" aria-hidden="true"></span>2:3 竖图
+      </button>
+      <button type="button" class="scene" data-scene="magic" aria-pressed="true">
+        <span class="scene-thumb thumb-landscape" aria-hidden="true"></span>4:3 横图
+      </button>
+      <button type="button" class="scene" data-scene="text-magic" aria-pressed="false">
+        <span class="scene-thumb thumb-text" aria-hidden="true"></span>纯文字
+      </button>
     </section>
-    <div class="standalone"><button type="button" class="scene stamp-scene" data-scene="stamp" aria-pressed="false">邮戳按钮收起</button></div>
+    <section class="choices" aria-labelledby="stamp-title">
+      <h3 id="stamp-title">邮戳按钮</h3>
+      <button type="button" class="scene" data-scene="stamp" aria-pressed="false">
+        <span class="scene-thumb thumb-stamp" aria-hidden="true"></span>3 个按钮变 2 个
+      </button>
+    </section>
   </nav>
   <section class="stage-column" aria-label="手动交互预览"><div id="viewport">
 <main id="device" aria-label="明信片交互原型">
